@@ -1,0 +1,9 @@
+#справочник с territory_id и условной географией
+base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+#добавим названия регионов из аккред
+base = base.merge(region_bench[['rosobr_akkred','region_sber_index']],
+                  left_on = 'region_name',
+                  right_on='region_sber_index',
+                  how='left'
+)
+base

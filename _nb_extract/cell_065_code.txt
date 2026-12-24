@@ -1,0 +1,38 @@
+import pandas as pd
+
+# 1. Существующие данные
+final_final_ugs_json = final_final[['territory_id','org_id','ugs_code', 'ugs_name']].drop_duplicates()
+
+# 2. Приводим к строкам
+final_final_ugs_json['org_id'] = final_final_ugs_json['org_id'].astype(str)
+final_final_ugs_json['ugs_code'] = final_final_ugs_json['ugs_code'].astype(str)
+final_final_ugs_json['ugs_name'] = final_final_ugs_json['ugs_name'].astype(str)
+
+# 3. Создаём полный список всех УГС (например, из существующих уникальных)
+all_ugs = final_final_ugs_json[['ugs_code','ugs_name']].drop_duplicates()
+
+# 4. Получаем все территории
+all_territories = final_final_ugs_json['territory_id'].drop_duplicates().astype(str)
+
+# 5. Декартово произведение территорий и всех УГС
+territory_ugs = pd.MultiIndex.from_product([all_territories, all_ugs['ugs_code']], names=['territory_id','ugs_code']).to_frame().reset_index(drop=True)
+
+# 6. Добавляем названия УГС
+territory_ugs = territory_ugs.merge(all_ugs, on='ugs_code', how='left')
+
+# 7. Присоединяем org_id там, где есть реальные колледжи
+territory_ugs = territory_ugs.merge(final_final_ugs_json[['territory_id','ugs_code','org_id']], on=['territory_id','ugs_code'], how='left')
+
+# 8. org_id отсутствующих колледжей = None
+territory_ugs['org_id'] = territory_ugs['org_id'].astype(object)
+
+# 9. Сохраняем JSON
+territory_ugs.to_json(
+    'spo_map/data/ugs.json',
+    orient='records',
+    force_ascii=False,
+    indent=2
+)
+
+print("✅ Файл 'ugs.json' с полным списком УГС по территориям создан.")
+territory_ugs

@@ -1,0 +1,21 @@
+# --- 1. Выбираем из base муниципалитеты без совпадений в первом merge ---
+base_for_fallback = result_df.loc[result_df['_merge'] == 'base_only', base.columns]
+
+# --- 2. Объединение fallback по oktmo_short_old ---
+fallback_merge = pd.merge(
+    base_for_fallback,       # только муниципалитеты без совпадений
+    not_found_spo,
+    left_on='oktmo_short_base',
+    right_on='oktmo_short_spo_old',
+    how='outer',              # берём все муниципалитеты, СПО по возможности
+    suffixes=('_base', '_found'),
+    indicator='_merge2'
+)
+
+fallback_merge['_merge2'] = fallback_merge['_merge2'].map({
+    'both': 'both',     
+    'left_only': 'base_only',   # муниципалитет остался без СПО
+    'right_only': 'spo_only'    # СПО без муниципалитета
+})
+
+fallback_merge

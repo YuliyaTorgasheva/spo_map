@@ -1,0 +1,38 @@
+import geopandas as gpd
+import json
+
+# Считать gpkg файл
+gdf = gpd.read_file(r"C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts_poly.gpkg")
+
+# Чтобы DataLens корректно отобразил, нужно метрическую проекцию перевести в WGS84
+# gdf = gdf.to_crs(epsg=4326)
+
+
+# def geometry_to_datalens_poly(geom):
+#     def coords_to_latlon_rings(polygon):
+#         exterior_coords = [[y, x] for x, y in polygon.exterior.coords]
+#         interiors_coords = [[[y, x] for x, y in ring.coords] for ring in polygon.interiors]
+#         return [exterior_coords] + interiors_coords
+
+#     if geom.geom_type == 'Polygon':
+#         rings = coords_to_latlon_rings(geom)
+#     elif geom.geom_type == 'MultiPolygon':
+#         # Для мультиполигона нужно объединить вложенные полигоны в одном уровне вложенности
+#         rings = []
+#         for part in geom.geoms:
+#             rings.extend(coords_to_latlon_rings(part))
+#     else:
+#         return None
+
+#     # Вынуть лишний внешний массив, чтобы было ровно три скобки:
+#     # сформируем JSON строку по списку колец (вложенный один уровень)
+#     json_str = json.dumps(rings)
+
+#     return f'{json_str}'
+
+
+# # Добавить колонку с нужным форматом
+# gdf['datalens_geom'] = gdf['geometry'].apply(geometry_to_datalens_poly)
+gdf
+# # Пример сохранения результата в CSV с дата-ленз форматом
+# gdf[['datalens_geom', 'other_attribute_1', 'other_attribute_2']].to_csv('output_for_datalens.csv', index=False)

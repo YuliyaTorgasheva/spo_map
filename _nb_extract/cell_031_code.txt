@@ -1,0 +1,30 @@
+# задача - для муниципалитета найти все СПО и мун-ты для всех СПО. То есть часть мун-в могут остаться без данных, это нормально
+#ищем совпадение по ОКТМО мун-та 1 уровня - это первые 5 цифр
+#в списке СПО окажется несколько учреждений в разных населенных пунктах в составе одного мун-та
+#если совпадение не найдено, то искать по oktmo_short_old для учреждения - в final_merged_df
+
+import pandas as pd
+
+# --- 1. Основное объединение ---
+result_df = pd.merge(
+    base,
+    final_merged_df,
+    left_on='oktmo_short_base',
+    right_on='oktmo_short_spo',
+    how='outer',
+    suffixes=('_base', '_found'),
+    indicator='_merge'
+)
+result_df['_merge'] = result_df['_merge'].map({
+    'both': 'both',
+    'left_only': 'base_only',
+    'right_only': 'spo_only'
+})
+
+# --- 2. Fallback: для строк без совпадения ищем по oktmo_short_old ---
+# строки с совпадением
+found_spo = result_df.loc[result_df['_merge'] == 'both']
+
+# строки из final_merged_df, которых нет в base по oktmo_short - колледжи, для которых не найдено совпадение по ОКТМО
+not_found_spo = final_merged_df[~final_merged_df['oktmo_short_spo'].isin(base['oktmo_short_base'])]
+

@@ -1,0 +1,1 @@
+population_young['population_15_25'].sum()

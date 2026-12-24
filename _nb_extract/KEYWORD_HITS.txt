@@ -1,0 +1,213 @@
+cell 000 L1: [аккредит] <h1>Объединяем данные мониторинга, дадаты, аккредитаций и сбер индекс до уровня муниципалитетов</h1>
+cell 000 L1: [мониторинг] <h1>Объединяем данные мониторинга, дадаты, аккредитаций и сбер индекс до уровня муниципалитетов</h1>
+cell 001 L2: [аккредит] <p>1) из lic_akkred/akkkred_clean сформировать файл аккредитаций
+cell 001 L3: [мониторинг] <p>2) добавить его по ИНН к списку из мониторинга+дадата - сделано в dadata_get_spo
+cell 002 L1: [мониторинг] <h3>Добавляем данные из мониторинга и дадаты</h3>
+cell 003 L5: [read_excel] miccedu_dadata = pd.read_excel('Список СПО final.xlsx')
+cell 004 L1: [аккредит] <h2>Добавляем данные аккредитаций</h2>
+cell 005 L3: [мониторинг] #1. идем итерацией по файлу мониторинга
+cell 006 L1: [read_csv] akkred_spo = pd.read_csv(r'C:\Users\yuliy\Education_Projects\lic_reestr\akkred_to_spo_map.csv')
+cell 009 L3: [аккредит] # Получить уникальные организации из аккредитаций (уникальные пары ИНН-Название-Адрес)
+cell 009 L47: [аккредит] # Финальное слияние с аккредитациями (сохраняет все строки из final_org_df)
+cell 010 L1: [to_csv] final_merged_df.to_csv('spo_monitr_dadata_akkred_added.csv')
+cell 014 L1: [read_excel] region_bench = pd.read_excel(r'C:\Users\yuliy\Education_Projects\data\regions_bench.xlsx')
+cell 015 L2: [SberIndex] base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+cell 015 L2: [sber] base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+cell 015 L4: [sber] base = base.merge(region_bench[['rosobr_akkred','region_sber_index']],
+cell 015 L6: [sber] right_on='region_sber_index',
+cell 015 L2: [read_excel] base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+cell 016 L2: [SberIndex] population = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\2_bdmo_population.parquet', engine='fastparquet')
+cell 016 L2: [sber] population = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\2_bdmo_population.parquet', engine='fastparquet')
+cell 016 L2: [read_parquet] population = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\2_bdmo_population.parquet', engine='fastparquet')
+cell 019 L5: [SberIndex] gdf = gpd.read_file(r"C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts_poly.gpkg")
+cell 019 L5: [sber] gdf = gpd.read_file(r"C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts_poly.gpkg")
+cell 019 L38: [to_csv] # gdf[['datalens_geom', 'other_attribute_1', 'other_attribute_2']].to_csv('output_for_datalens.csv', index=False)
+cell 020 L6: [geojson] # Сохраняем в GeoJSON для фронтенда
+cell 020 L7: [geojson] gdf.to_file("municipalities_simplified.geojson", driver="GeoJSON")
+cell 020 L7: [to_file] gdf.to_file("municipalities_simplified.geojson", driver="GeoJSON")
+cell 021 L1: [to_csv] # gdf[['territory_id','datalens_geom']].to_csv('municipal_districts_for_datalens.csv', index=False)
+cell 024 L15: [oktmo] base = base.rename(columns = {'oktmo':'oktmo_base'})
+cell 024 L16: [oktmo] base['oktmo_base'] = base['oktmo_base'].str.replace('-','')
+cell 024 L17: [oktmo] base['oktmo_base'] = base['oktmo_base'].apply(lambda x: x.zfill(11))
+cell 024 L18: [oktmo] base['oktmo_short_base'] = base['oktmo_base'].str[:5]
+cell 024 L8: [SberIndex] base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+cell 024 L8: [sber] base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+cell 024 L10: [sber] base = base.merge(region_bench[['rosobr_akkred','region_sber_index']],
+cell 024 L12: [sber] right_on='region_sber_index',
+cell 024 L8: [read_excel] base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+cell 025 L1: [качель] #ну их в качель эти аккредитации
+cell 025 L1: [аккредит] #ну их в качель эти аккредитации
+cell 025 L3: [oktmo] # final_merged_df['oktmo_short'] = final_merged_df['oktmo'].astype(str)
+cell 025 L4: [oktmo] # final_merged_df['oktmo_short'] = final_merged_df['oktmo_short'].str.replace('.0','')
+cell 025 L5: [oktmo] # final_merged_df['oktmo_short'] = final_merged_df['oktmo_short'].str[:5]
+cell 025 L2: [read_csv] # final_merged_df = pd.read_csv('spo_monitr_dadata_akkred_added.csv')
+cell 026 L3: [oktmo] oktmo_recode = pd.read_csv(r'C:\Users\yuliy\Education_Projects\edu_database\spo_map_project\data-20251001T1010-structure-20231110T1511.csv',
+cell 026 L7: [oktmo] oktmo_recode['Аннулированный код'] = oktmo_recode['Аннулированный код'].astype(str).apply(lambda x: x.zfill(11))
+cell 026 L8: [oktmo] oktmo_recode['Действующий код'] = oktmo_recode['Действующий код'].astype(str).apply(lambda x: x.zfill(11))
+cell 026 L9: [oktmo] oktmo_recode['oktmo_short_spo'] = oktmo_recode['Действующий код'].str[:5]
+cell 026 L10: [oktmo] oktmo_recode['oktmo_short_spo_old'] = oktmo_recode['Аннулированный код'].str[:5]
+cell 026 L11: [oktmo] oktmo_recode = oktmo_recode[['oktmo_short_spo','oktmo_short_spo_old']].drop_duplicates()
+cell 026 L12: [oktmo] oktmo_recode = oktmo_recode[oktmo_recode['oktmo_short_spo'].notna()].drop_duplicates()
+cell 026 L13: [oktmo] oktmo_recode
+cell 026 L1: [рекод] #добавляем перекодировочную таблицу Росстата - часть найденных ОКТМО для СПО успели поменяться с момента формирования набора данных СберИндекс
+cell 026 L3: [recode] oktmo_recode = pd.read_csv(r'C:\Users\yuliy\Education_Projects\edu_database\spo_map_project\data-20251001T1010-structure-20231110T1511.csv',
+cell 026 L7: [recode] oktmo_recode['Аннулированный код'] = oktmo_recode['Аннулированный код'].astype(str).apply(lambda x: x.zfill(11))
+cell 026 L8: [recode] oktmo_recode['Действующий код'] = oktmo_recode['Действующий код'].astype(str).apply(lambda x: x.zfill(11))
+cell 026 L9: [recode] oktmo_recode['oktmo_short_spo'] = oktmo_recode['Действующий код'].str[:5]
+cell 026 L10: [recode] oktmo_recode['oktmo_short_spo_old'] = oktmo_recode['Аннулированный код'].str[:5]
+cell 026 L11: [recode] oktmo_recode = oktmo_recode[['oktmo_short_spo','oktmo_short_spo_old']].drop_duplicates()
+cell 026 L12: [recode] oktmo_recode = oktmo_recode[oktmo_recode['oktmo_short_spo'].notna()].drop_duplicates()
+cell 026 L13: [recode] oktmo_recode
+cell 026 L3: [read_csv] oktmo_recode = pd.read_csv(r'C:\Users\yuliy\Education_Projects\edu_database\spo_map_project\data-20251001T1010-structure-20231110T1511.csv',
+cell 027 L1: [мониторинг] #используем только мониторинг
+cell 027 L20: [choose_oktmo] def choose_oktmo(row):
+cell 027 L38: [choose_oktmo] final_merged_df['oktmo_final'] = final_merged_df.apply(choose_oktmo, axis=1)
+cell 027 L11: [oktmo] final_merged_df['oktmo_true'] = final_merged_df['oktmo_true'].astype(str).apply(lambda x:x.split('.')[0])
+cell 027 L12: [oktmo] final_merged_df['oktmo'] = final_merged_df['oktmo'].astype(str).apply(lambda x:x.split('.')[0])
+cell 027 L15: [oktmo] final_merged_df['oktmo'] = final_merged_df['oktmo'].astype(str).str.zfill(11)
+cell 027 L16: [oktmo] final_merged_df['oktmo_true'] = final_merged_df['oktmo_true'].astype(str).str.zfill(11)
+cell 027 L20: [oktmo] def choose_oktmo(row):
+cell 027 L21: [oktmo] o = row['oktmo']
+cell 027 L22: [oktmo] t = row['oktmo_true']
+cell 027 L38: [oktmo] final_merged_df['oktmo_final'] = final_merged_df.apply(choose_oktmo, axis=1)
+cell 027 L40: [oktmo] final_merged_df['oktmo_short_spo'] = final_merged_df['oktmo_final'].str[:5]
+cell 027 L41: [oktmo] final_merged_df = final_merged_df.merge(oktmo_recode,on='oktmo_short_spo',how='left')
+cell 027 L41: [recode] final_merged_df = final_merged_df.merge(oktmo_recode,on='oktmo_short_spo',how='left')
+cell 027 L7: [read_excel] miccedu_dadata = pd.read_excel('Список СПО final.xlsx')
+cell 028 L2: [fallback] handed = pd.read_excel('spo_fallback_handed.xlsx')
+cell 028 L2: [handed] handed = pd.read_excel('spo_fallback_handed.xlsx')
+cell 028 L3: [handed] handed['oktmo_short_spo_true'] = handed['oktmo_short_spo_true'].astype(str).apply(lambda x:x.split('.')[0]).astype(str).str.zfill(5)
+cell 028 L4: [handed] handed
+cell 028 L3: [oktmo] handed['oktmo_short_spo_true'] = handed['oktmo_short_spo_true'].astype(str).apply(lambda x:x.split('.')[0]).astype(str).str.zfill(5)
+cell 028 L2: [spo_fallback] handed = pd.read_excel('spo_fallback_handed.xlsx')
+cell 028 L2: [read_excel] handed = pd.read_excel('spo_fallback_handed.xlsx')
+cell 029 L4: [handed] handed[['short_name', 'address', 'oktmo_short_spo_true']],
+cell 029 L8: [handed] # Заменяем старую колонку на новую, если есть значение в handed
+cell 029 L2: [oktmo] # Обновляем oktmo_short_spo в final_merged_df по short_name и address
+cell 029 L4: [oktmo] handed[['short_name', 'address', 'oktmo_short_spo_true']],
+cell 029 L9: [oktmo] final_merged_df['oktmo_short_spo'] = final_merged_df['oktmo_short_spo_true'].combine_first(final_merged_df['oktmo_short_spo'])
+cell 029 L12: [oktmo] final_merged_df.drop(columns=['oktmo_short_spo_true'], inplace=True)
+cell 031 L24: [fallback] # --- 2. Fallback: для строк без совпадения ищем по oktmo_short_old ---
+cell 031 L4: [oktmo] #если совпадение не найдено, то искать по oktmo_short_old для учреждения - в final_merged_df
+cell 031 L12: [oktmo] left_on='oktmo_short_base',
+cell 031 L13: [oktmo] right_on='oktmo_short_spo',
+cell 031 L24: [oktmo] # --- 2. Fallback: для строк без совпадения ищем по oktmo_short_old ---
+cell 031 L28: [oktmo] # строки из final_merged_df, которых нет в base по oktmo_short - колледжи, для которых не найдено совпадение по ОКТМО
+cell 031 L29: [oktmo] not_found_spo = final_merged_df[~final_merged_df['oktmo_short_spo'].isin(base['oktmo_short_base'])]
+cell 034 L2: [fallback] base_for_fallback = result_df.loc[result_df['_merge'] == 'base_only', base.columns]
+cell 034 L4: [fallback] # --- 2. Объединение fallback по oktmo_short_old ---
+cell 034 L5: [fallback] fallback_merge = pd.merge(
+cell 034 L6: [fallback] base_for_fallback,       # только муниципалитеты без совпадений
+cell 034 L15: [fallback] fallback_merge['_merge2'] = fallback_merge['_merge2'].map({
+cell 034 L21: [fallback] fallback_merge
+cell 034 L4: [oktmo] # --- 2. Объединение fallback по oktmo_short_old ---
+cell 034 L8: [oktmo] left_on='oktmo_short_base',
+cell 034 L9: [oktmo] right_on='oktmo_short_spo_old',
+cell 035 L3: [fallback] result_df = pd.concat([found_spo, fallback_merge], ignore_index=True)
+cell 036 L2: [fallback] fallback_merge[fallback_merge['_merge2'] == 'spo_only'].to_excel('spo_fallback.xlsx', index=False)
+cell 036 L2: [spo_fallback] fallback_merge[fallback_merge['_merge2'] == 'spo_only'].to_excel('spo_fallback.xlsx', index=False)
+cell 036 L2: [to_excel] fallback_merge[fallback_merge['_merge2'] == 'spo_only'].to_excel('spo_fallback.xlsx', index=False)
+cell 037 L1: [fallback] fallback_merge['_merge2'].value_counts()
+cell 038 L1: [мониторинг] ВСЕ найдено - 2629 октмо базы, 4461 колледж из мониторинга
+cell 038 L2: [oktmo] oktmo_short_spo - 1524, в стольких мун-х мы нашли СПО
+cell 039 L1: [oktmo] final_spo_df = result_df[['municipal_district_name_short', 'oktmo_base', 'municipal_district_name',
+cell 039 L5: [oktmo] 'oktmo_short_spo',
+cell 040 L2: [ugs] ugs_df = pd.read_csv(r'C:\Users\yuliy\Education_Projects\miccedu_parse\monitor_spo_2024_ugs2.csv')
+cell 040 L3: [ugs] ugs_df['org_id'] = ugs_df['link'].astype(str).apply(lambda x: x.split('=')[-1])
+cell 040 L4: [ugs] ugs_df['ugs_code'] = ugs_df['UGS_code_and_name'].astype(str).apply(lambda x: x.split(' - ')[0])
+cell 040 L5: [ugs] ugs_df['ugs_name'] = ugs_df['UGS_code_and_name'].astype(str).apply(lambda x: x.split(' - ')[1])
+cell 040 L6: [ugs] ugs_df = ugs_df[['link','org_id','UGS_code_and_name','ugs_code', 'ugs_name']]
+cell 040 L7: [ugs] ugs_df
+cell 040 L2: [read_csv] ugs_df = pd.read_csv(r'C:\Users\yuliy\Education_Projects\miccedu_parse\monitor_spo_2024_ugs2.csv')
+cell 042 L3: [ugs] ugs_df, on = 'org_id', how='left'
+cell 042 L6: [ugs] final_final['ugs_code'] = final_final['ugs_code'].replace('nan', np.nan)
+cell 042 L7: [ugs] final_final['ugs_name'] = final_final['ugs_name'].replace('nan', np.nan)
+cell 044 L5: [oktmo] ['oktmo_base','region_name','municipal_district_name_short']
+cell 044 L12: [oktmo] #'oktmo_short_spo', нужен для связи с колледжами
+cell 044 L13: [oktmo] all_muns = final_final[['oktmo_base','oktmo_short_spo','territory_id','region_name','municipal_district_name_short','municipal_district_type','population_15_25']].drop_duplicates()
+cell 044 L18: [oktmo] on=['oktmo_base','region_name','municipal_district_name_short'],
+cell 044 L3: [ugs] # --- 1. Считаем СПО и уникальные UGS по муниципалитетам (только найденные) ---
+cell 044 L4: [ugs] mun_spo_ugs_quant = final_final.groupby(
+cell 044 L8: [ugs] ugs_count=('ugs_code','nunique')
+cell 044 L15: [ugs] # --- 3. Объединяем, чтобы учесть муниципалитеты без СПО/UGS ---
+cell 044 L16: [ugs] mun_spo_ugs_quant = all_muns.merge(
+cell 044 L17: [ugs] mun_spo_ugs_quant,
+cell 044 L21: [ugs] mun_spo_ugs_quant['territory_id'] =  mun_spo_ugs_quant['territory_id'].astype(str).apply(lambda x:x.split('.0')[0])
+cell 044 L23: [ugs] mun_spo_ugs_quant['spo_count'] = mun_spo_ugs_quant['spo_count'].fillna(0).astype(int)
+cell 044 L24: [ugs] mun_spo_ugs_quant['ugs_count'] = mun_spo_ugs_quant['ugs_count'].fillna(0).astype(int)
+cell 044 L26: [ugs] mun_spo_ugs_quant
+cell 045 L3: [SberIndex] connection = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\connection.parquet', engine='fastparquet')
+cell 045 L3: [sber] connection = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\connection.parquet', engine='fastparquet')
+cell 045 L3: [read_parquet] connection = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\connection.parquet', engine='fastparquet')
+cell 048 L7: [ugs] territory_to_profiles[tid] = set(group['ugs_code'].dropna().unique())
+cell 048 L25: [ugs] id_list = mun_spo_ugs_quant['territory_id'].unique()
+cell 048 L33: [ugs] territory_dict : dict — mapping territory_id -> set(ugs или колледжей)
+cell 048 L64: [ugs] mun_spo_ugs_quant['unique_profiles_0_50']    = mun_spo_ugs_quant['territory_id'].map(count_under_50)
+cell 048 L65: [ugs] mun_spo_ugs_quant['unique_profiles_51_100']  = mun_spo_ugs_quant['territory_id'].map(count_50_100)
+cell 048 L66: [ugs] mun_spo_ugs_quant['unique_profiles_101_400'] = mun_spo_ugs_quant['territory_id'].map(count_101_400)
+cell 048 L67: [ugs] mun_spo_ugs_quant['unique_colleges_0_50']    = mun_spo_ugs_quant['territory_id'].map(colleges_under_50)
+cell 048 L71: [ugs] mun_spo_ugs_quant['index'] = mun_spo_ugs_quant['territory_id'].map(count_under_50)
+cell 048 L74: [ugs] mun_spo_ugs_quant
+cell 049 L1: [ugs] mun_spo_ugs_quant.columns
+cell 054 L1: [ugs] mun_spo_ugs_quant = mun_spo_ugs_quant.merge(gdf[['territory_id','geometry']],on='territory_id', how='left')
+cell 054 L2: [ugs] # mun_spo_ugs_quant['total_ugs_under_50km'] = mun_spo_ugs_quant['unique_profiles_0_50'] + mun_spo_ugs_quant['ugs_count']
+cell 054 L5: [ugs] # mun_spo_ugs_quant['index'] = mun_spo_ugs_quant['total_ugs_under_50km']/42*100
+cell 054 L6: [ugs] mun_spo_ugs_quant = mun_spo_ugs_quant[mun_spo_ugs_quant['territory_id']!='1318']
+cell 054 L7: [ugs] mun_spo_ugs_quant
+cell 054 L4: [42] # #всего 42 УГН
+cell 054 L5: [42] # mun_spo_ugs_quant['index'] = mun_spo_ugs_quant['total_ugs_under_50km']/42*100
+cell 054 L5: [/42] # mun_spo_ugs_quant['index'] = mun_spo_ugs_quant['total_ugs_under_50km']/42*100
+cell 055 L11: [oktmo] #     'territory_id', 'oktmo_base', 'region_name', 'municipal_district_name_short',
+cell 055 L4: [ugs] gdf2 = gpd.GeoDataFrame(mun_spo_ugs_quant, geometry='geometry')
+cell 055 L12: [ugs] #     'municipal_district_type', 'spo_count', 'ugs_count',
+cell 055 L22: [ugs] gdf2['ugs_count'] = gdf2['ugs_count'].astype(int)
+cell 055 L27: [geojson] # --- сохраняем в GeoJSON ---
+cell 055 L28: [geojson] gdf2.to_file("spo_map/data/municipalities.geojson", driver="GeoJSON", encoding="utf-8")
+cell 055 L30: [geojson] print("✅ Файл municipalities.geojson успешно сохранён!")
+cell 055 L28: [to_file] gdf2.to_file("spo_map/data/municipalities.geojson", driver="GeoJSON", encoding="utf-8")
+cell 058 L3: [ugs] (connection['territory_id_x'].isin(mun_spo_ugs_quant['territory_id'])) |
+cell 058 L4: [ugs] (connection['territory_id_y'].isin(mun_spo_ugs_quant['territory_id']))
+cell 058 L2: [connections_around] connections_around = connection[
+cell 058 L8: [connections_around] connections_around = connections_around[connections_around['distance'] <= 400]
+cell 058 L11: [connections_around] connections_around['distance_category'] = pd.cut(
+cell 058 L12: [connections_around] connections_around['distance'],
+cell 058 L17: [connections_around] connections_around
+cell 058 L11: [distance_category] connections_around['distance_category'] = pd.cut(
+cell 060 L6: [ugs] territory_ids = mun_spo_ugs_quant['territory_id'].unique()
+cell 060 L4: [neighbor] territory_neighbors = {}
+cell 060 L9: [neighbor] neighbors_by_cat = {'0-50': [], '51-100': [], '101-400': [], '400+': []}
+cell 060 L17: [neighbor] neighbor_id = row['territory_id_y'] if row['territory_id_x'] == tid else row['territory_id_x']
+cell 060 L18: [neighbor] neighbor_id = str(neighbor_id)
+cell 060 L22: [neighbor] if cat not in neighbors_by_cat:
+cell 060 L25: [neighbor] neighbors_by_cat[cat].append(neighbor_id)
+cell 060 L28: [neighbor] for key in neighbors_by_cat:
+cell 060 L29: [neighbor] neighbors_by_cat[key] = list(set(neighbors_by_cat[key]))
+cell 060 L31: [neighbor] territory_neighbors[str(tid)] = neighbors_by_cat
+cell 060 L34: [neighbor] with open('spo_map/data/territory_neighbors.json', 'w', encoding='utf-8') as f:
+cell 060 L35: [neighbor] json.dump(territory_neighbors, f, ensure_ascii=False, indent=2)
+cell 060 L37: [neighbor] territory_neighbors
+cell 060 L11: [connections_around] subset = connections_around[
+cell 060 L12: [connections_around] (connections_around['territory_id_x'] == tid) |
+cell 060 L13: [connections_around] (connections_around['territory_id_y'] == tid)
+cell 060 L21: [distance_category] cat = str(row['distance_category'])
+cell 064 L1: [oktmo] final_final_spo_json = final_final[['oktmo_short_spo','territory_id','наименование образовательной организации',
+cell 064 L21: [colleges.json] 'spo_map_test/data/colleges.json',
+cell 064 L27: [colleges.json] 'spo_map/data/colleges.json',
+cell 064 L20: [to_json] final_final_spo_json.to_json(
+cell 064 L26: [to_json] final_final_spo_json.to_json(
+cell 065 L4: [ugs] final_final_ugs_json = final_final[['territory_id','org_id','ugs_code', 'ugs_name']].drop_duplicates()
+cell 065 L7: [ugs] final_final_ugs_json['org_id'] = final_final_ugs_json['org_id'].astype(str)
+cell 065 L8: [ugs] final_final_ugs_json['ugs_code'] = final_final_ugs_json['ugs_code'].astype(str)
+cell 065 L9: [ugs] final_final_ugs_json['ugs_name'] = final_final_ugs_json['ugs_name'].astype(str)
+cell 065 L12: [ugs] all_ugs = final_final_ugs_json[['ugs_code','ugs_name']].drop_duplicates()
+cell 065 L15: [ugs] all_territories = final_final_ugs_json['territory_id'].drop_duplicates().astype(str)
+cell 065 L18: [ugs] territory_ugs = pd.MultiIndex.from_product([all_territories, all_ugs['ugs_code']], names=['territory_id','ugs_code']).to_frame().reset_index(drop=True)
+cell 065 L21: [ugs] territory_ugs = territory_ugs.merge(all_ugs, on='ugs_code', how='left')
+cell 065 L24: [ugs] territory_ugs = territory_ugs.merge(final_final_ugs_json[['territory_id','ugs_code','org_id']], on=['territory_id','ugs_code'], how='left')
+cell 065 L27: [ugs] territory_ugs['org_id'] = territory_ugs['org_id'].astype(object)
+cell 065 L30: [ugs] territory_ugs.to_json(
+cell 065 L31: [ugs] 'spo_map/data/ugs.json',
+cell 065 L37: [ugs] print("✅ Файл 'ugs.json' с полным списком УГС по территориям создан.")
+cell 065 L38: [ugs] territory_ugs
+cell 065 L30: [to_json] territory_ugs.to_json(
+cell 067 L1: [мониторинг] Набор данных с демонстрационным дашбордом, в котором к данным СберИндекс (муниципальным образованиям, численности населения, графу расстояний) добавлены данные об организациях СПО в них: названия колл

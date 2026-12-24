@@ -1,0 +1,17 @@
+# Для каждого муниципалитета выделены пары с расстоянием до 50, 51-100, 101-400 км
+connections_around = connection[
+    (connection['territory_id_x'].isin(mun_spo_ugs_quant['territory_id'])) | 
+    (connection['territory_id_y'].isin(mun_spo_ugs_quant['territory_id']))
+]
+
+# Оставляем только расстояния до 400 км
+connections_around = connections_around[connections_around['distance'] <= 400]
+
+# Создаем категорию расстояния без 400+
+connections_around['distance_category'] = pd.cut(
+    connections_around['distance'],
+    bins=[-1, 50, 100, 400],
+    labels=['0-50', '51-100', '101-400']
+)
+
+connections_around

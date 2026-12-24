@@ -1,0 +1,33 @@
+final_final_spo_json = final_final[['oktmo_short_spo','territory_id','наименование образовательной организации',
+       'main_organization', 'org_id', 'inn', 'kpp', 'short_name', 'full_name',
+       'head_name', 'registration_date', 'filial', 'address', 'longitude',
+       'latitude', 'web-сайт', 'ведомственная принадлежность', 'учредитель(и)',
+       'специфика организации в части реализации программ СПО',
+       'целевая направленность потенциального работодателя выпускников',
+       'filials_list', 'total_students', 'ochno_students', 'budget_students',
+       'paid_students', 'link_x', 'Математические и естественные науки',
+       'Инженерное дело, технологии и технические науки',
+       'Здравоохранение и медицинские науки',
+       'Сельское хозяйство и сельскохозяйственные науки', 'Науки об обществе',
+       'Образование и педагогические науки', 'Гуманитарные науки',
+       'Искусство и культура']].drop_duplicates()
+final_final_spo_json = final_final_spo_json.rename(columns = {'наименование образовательной организации':'spo_name'})
+# Приводим даты к строке, чтобы не было ошибок сериализации
+if 'registration_date' in final_final_spo_json.columns:
+    final_final_spo_json['registration_date'] = final_final_spo_json['registration_date'].astype(str)
+
+# Сохраняем в JSON (UTF-8, чтобы русские буквы не экранировались)
+final_final_spo_json.to_json(
+    'spo_map_test/data/colleges.json',
+    orient='records',
+    force_ascii=False,
+    indent=2
+)
+final_final_spo_json.to_json(
+    'spo_map/data/colleges.json',
+    orient='records',
+    force_ascii=False,
+    indent=2
+)
+print("✅ Файл 'college_directory.json' успешно создан.")
+final_final_spo_json

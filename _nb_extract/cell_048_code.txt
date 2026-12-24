@@ -1,0 +1,74 @@
+import pandas as pd
+from collections import defaultdict
+
+# --- 1. Создаём словарь: для каждого муниципалитета список уникальных профилей ---
+territory_to_profiles = defaultdict(set)
+for tid, group in final_final.groupby('territory_id'):
+    territory_to_profiles[tid] = set(group['ugs_code'].dropna().unique())
+
+# --- 1b. Создаём словарь: для каждого муниципалитета список уникальных колледжей ---
+territory_to_colleges = defaultdict(set)
+for tid, group in final_final.groupby('territory_id'):
+    territory_to_colleges[tid] = set(group['org_id'].dropna().unique())
+
+# --- 2. Разбиваем соединения по диапазонам расстояний ---
+connection_under_50   = connection[connection['distance'] <= 50]
+connection_50_100     = connection[(connection['distance'] > 50) & (connection['distance'] <= 100)]
+connection_101_400    = connection[(connection['distance'] > 100) & (connection['distance'] <= 400)]
+
+# --- 3. Словари для хранения количества уникальных профилей и колледжей ---
+count_under_50   = {}
+count_50_100     = {}
+count_101_400    = {}
+colleges_under_50 = {}
+
+id_list = mun_spo_ugs_quant['territory_id'].unique()
+print(f"Всего муниципалитетов: {len(id_list)}")
+
+# --- 4. Функция подсчёта уникальных элементов у территории и соседей ---
+def get_unique_count(tid, neighbours_df, territory_dict):
+    """
+    tid : str или int — территория
+    neighbours_df : DataFrame — соединения с колонками territory_id_x, territory_id_y
+    territory_dict : dict — mapping territory_id -> set(ugs или колледжей)
+    
+    Возвращает:
+    count, set уникальных элементов у территории и её соседей до 50 км
+    """
+    own_set = territory_dict.get(tid, set())
+    
+    # все соседи для tid (симметрично)
+    neighbours_list = neighbours_df.loc[neighbours_df['territory_id_x'] == tid, 'territory_id_y'].tolist()
+    neighbours_list += neighbours_df.loc[neighbours_df['territory_id_y'] == tid, 'territory_id_x'].tolist()
+    
+    # объединяем множества
+    neigh_sets = [territory_dict.get(n, set()) for n in neighbours_list]
+    combined = own_set | set().union(*neigh_sets)
+    
+    return len(combined), combined
+
+# --- 5. Подсчёт по всем муниципалитетам ---
+for i, tid in enumerate(id_list):
+    if i % 50 == 0:
+        print(f"{i} / {len(id_list)}")
+
+    # уникальные профили
+    count_under_50[tid], _ = get_unique_count(tid, connection_under_50, territory_to_profiles)
+    count_50_100[tid], _ = get_unique_count(tid, connection_50_100, territory_to_profiles)
+    count_101_400[tid], _ = get_unique_count(tid, connection_101_400, territory_to_profiles)
+
+    # уникальные колледжи
+    colleges_under_50[tid], _ = get_unique_count(tid, connection_under_50, territory_to_colleges)
+
+# --- 6. Добавляем новые колонки в таблицу ---
+mun_spo_ugs_quant['unique_profiles_0_50']    = mun_spo_ugs_quant['territory_id'].map(count_under_50)
+mun_spo_ugs_quant['unique_profiles_51_100']  = mun_spo_ugs_quant['territory_id'].map(count_50_100)
+mun_spo_ugs_quant['unique_profiles_101_400'] = mun_spo_ugs_quant['territory_id'].map(count_101_400)
+mun_spo_ugs_quant['unique_colleges_0_50']    = mun_spo_ugs_quant['territory_id'].map(colleges_under_50)
+
+# --- 7. Индекс доступности СПО ---
+# индекс = количество уникальных УГС у муниципалитета и соседей до 50 км
+mun_spo_ugs_quant['index'] = mun_spo_ugs_quant['territory_id'].map(count_under_50)
+
+# --- 8. Проверка ---
+mun_spo_ugs_quant

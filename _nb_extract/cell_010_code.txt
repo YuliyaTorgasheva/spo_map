@@ -1,0 +1,1 @@
+final_merged_df.to_csv('spo_monitr_dadata_akkred_added.csv')

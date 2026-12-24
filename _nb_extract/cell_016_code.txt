@@ -1,0 +1,8 @@
+#Численность населения
+population = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\2_bdmo_population.parquet', engine='fastparquet')
+# Добавим для каждого района данные о численности населения в возрасте от 15 до 25 лет
+population_young = population[(population['year']==2024) & population['age'].isin(['15','16','17','18','19','20','21','22','23','24','25'])]
+
+population_young = population_young.groupby('territory_id')['value'].sum().reset_index().rename(columns={'value':'population_15_25'})
+population
+population_young

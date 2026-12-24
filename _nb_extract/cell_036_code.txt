@@ -1,0 +1,2 @@
+#уточнение октмо для ненайденных
+fallback_merge[fallback_merge['_merge2'] == 'spo_only'].to_excel('spo_fallback.xlsx', index=False)

@@ -1,0 +1,13 @@
+
+# Обновляем oktmo_short_spo в final_merged_df по short_name и address
+final_merged_df = final_merged_df.merge(
+    handed[['short_name', 'address', 'oktmo_short_spo_true']],
+    on=['short_name', 'address'],
+    how='left'
+)
+# Заменяем старую колонку на новую, если есть значение в handed
+final_merged_df['oktmo_short_spo'] = final_merged_df['oktmo_short_spo_true'].combine_first(final_merged_df['oktmo_short_spo'])
+
+# Удаляем временную колонку
+final_merged_df.drop(columns=['oktmo_short_spo_true'], inplace=True)
+final_merged_df

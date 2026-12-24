@@ -1,0 +1,4 @@
+#добавляем вручную октмо, которые совсем не нашлись в данных, но были найдены вручную
+handed = pd.read_excel('spo_fallback_handed.xlsx')
+handed['oktmo_short_spo_true'] = handed['oktmo_short_spo_true'].astype(str).apply(lambda x:x.split('.')[0]).astype(str).str.zfill(5)
+handed

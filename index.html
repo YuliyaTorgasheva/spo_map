@@ -2,115 +2,339 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Дашборд муниципалитетов</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
-
-    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-    <style>
-        body { margin:0; padding:0; font-family: sans-serif; }
-        h2 { margin-top: 0; }
-        p { line-height: 1.5em; margin-bottom: 1em; }
-
-        /* Контейнер карты и панели */
-        #dashboard {
-            display: flex;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-        #map { width: 60%; height: 800px; }
-        #info { width: 38%; padding: 10px; }
-
-        /* Таблицы */
-        #neighbors-table { clear: both; padding: 10px; background: #fff; border-radius: 6px; margin-bottom: 20px; font-size: 13px; }
-
-        /* Пояснения */
-        #description { clear: both; padding: 20px; max-width: 1000px; margin: 0 auto; background: #f9f9f9; border-radius: 6px; }
-
-        /* Легенда */
-        #map-legend { position: absolute; bottom: 30px; left: 10px; background: #fff; padding: 10px; font-family: Arial, sans-serif; font-size: 12px; border-radius: 4px; box-shadow: 0 0 5px rgba(0,0,0,0.3); }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Карта доступности СПО — Conspect labs</title>
+    <meta name="description" content="Как место жительства влияет на возможность получить профессию? Карта показывает, какие направления среднего профессионального образования доступны жителям России и как далеко до ближайших колледжей и филиалов.">
+    <meta property="og:title" content="Карта доступности СПО — Conspect labs">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="Как место жительства влияет на возможность получить профессию? Карта показывает, какие направления среднего профессионального образования доступны жителям России рядом с домом.">
+    <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="style.css?v=52">
+    <link href="assets/maplibre-gl.css" rel="stylesheet" />
+    <script src="assets/maplibre-gl.js" defer></script>
 </head>
 <body>
 
-    <h1>Карта доступности СПО в муниципальных образованиях России</h1>
-
-    <!-- Фильтр по УГС -->
-    <div id="ugs-filter-container" style="max-width: 900px; margin: 20px auto; padding: 10px;">
-        <strong style="font-size:14px;">Фильтр по УГС:</strong>
-        <div id="ugs-dropdown" class="dropdown" style="display: inline-block; position: relative; margin-left: 10px;">
-            <button id="ugs-dropdown-btn" class="dropdown-btn">Выбрать УГС ▼</button>
-            <div id="ugs-checkboxes" class="dropdown-content"></div>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="#" aria-label="Conspect labs">
+                <img src="assets/conspect-labs-blue.png" alt="Conspect labs" class="brand__logo" width="2092" height="626">
+            </a>
+            <div class="site-header__text">
+                <h1 class="site-title">Карта доступности СПО</h1>
+                <p class="site-subtitle">Как место жительства влияет на возможность получить профессию?</p>
+            </div>
         </div>
-        <button id="apply-filter" class="filter-button">Применить фильтр</button>
-        <button id="clear-filter" class="filter-button">Сбросить фильтр</button>
+        <nav class="app-tabs" role="tablist" aria-label="Разделы">
+            <button type="button" id="map-tab" class="app-tab active" data-tab="map-view" role="tab" aria-controls="map-view" aria-selected="true">Карта доступности</button>
+            <button type="button" id="regions-tab" class="app-tab" data-tab="regions-view" role="tab" aria-controls="regions-view" aria-selected="false">Регионы</button>
+            <button type="button" id="profiles-tab" class="app-tab" data-tab="profiles-view" role="tab" aria-controls="profiles-view" aria-selected="false">УГС</button>
+            <button type="button" id="colleges-tab" class="app-tab" data-tab="colleges-view" role="tab" aria-controls="colleges-view" aria-selected="false">Колледжи</button>
+            <button type="button" id="migration-tab" class="app-tab" data-tab="migration-view" role="tab" aria-controls="migration-view" aria-selected="false">Миграция</button>
+            <button type="button" id="about-tab" class="app-tab" data-tab="about-view" role="tab" aria-controls="about-view" aria-selected="false">О данных</button>
+        </nav>
+    </header>
+
+    <main class="site-main">
+
+        <!-- ===== Карта ===== -->
+        <div id="map-view" class="tab-panel active" role="tabpanel" aria-labelledby="map-tab">
+
+            <section class="panel panel--filter">
+                <div class="panel__head">
+                    <h2 class="panel__title">Фильтры карты</h2>
+                    <p class="panel__hint">Выделить муниципалитеты, где доступен хотя бы один выбранный профиль (до 50 км по транспортному графу)</p>
+                </div>
+                <div class="territory-filters">
+                    <label for="map-region-filter">Регион
+                        <select id="map-region-filter" class="field-input" disabled>
+                            <option value="">Все регионы</option>
+                        </select>
+                    </label>
+                    <label for="map-municipality-filter">Муниципалитет
+                        <select id="map-municipality-filter" class="field-input" disabled>
+                            <option value="">Все муниципалитеты</option>
+                        </select>
+                    </label>
+                    <label for="map-group-filter">Группа обеспеченности
+                        <select id="map-group-filter" class="field-input" disabled>
+                            <option value="">Все группы</option>
+                        </select>
+                    </label>
+                    <div id="ugs-dropdown" class="dropdown">
+                        <label for="ugs-dropdown-btn">УГС</label>
+                        <button type="button" id="ugs-dropdown-btn" class="field-input dropdown__trigger" aria-controls="ugs-dropdown-panel" aria-expanded="false" aria-haspopup="listbox">
+                            <span id="ugs-current">Выбрать УГС</span><span id="ugs-more" hidden></span><span class="dropdown__caret" aria-hidden="true">▾</span>
+                        </button>
+                        <div id="ugs-dropdown-panel" class="dropdown__panel" hidden>
+                            <input type="search" id="ugs-search" class="field-input" aria-label="Поиск УГС по названию или коду" placeholder="Название или код УГС…" autocomplete="off">
+                            <div id="ugs-checkboxes" class="dropdown__list" role="listbox"></div>
+                            <p id="ugs-empty" role="status" hidden>Совпадений нет.</p>
+                            <div class="dropdown__actions">
+                                <button type="button" id="ugs-confirm" class="btn btn--primary btn--sm">Выбрать</button>
+                                <button type="button" id="ugs-select-all" class="btn btn--ghost btn--sm">Все</button>
+                                <button type="button" id="ugs-clear-all" class="btn btn--ghost btn--sm">Снять</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-bar__actions">
+                        <label class="college-layer-toggle"><input type="checkbox" id="college-layer-toggle" role="switch" disabled> Колледжи на карте</label>
+                        <button type="button" id="apply-filter" class="btn btn--primary">Применить</button>
+                        <button type="button" id="clear-filter" class="btn btn--secondary">Сбросить</button>
+                    </div>
+                </div>
+                <p id="map-filter-status" role="status" hidden></p>
+            </section>
+
+            <section class="map-layout">
+                <div class="map-layout__map">
+                    <div id="map"></div>
+                    <aside id="fullscreen-card" class="fullscreen-card" aria-label="Выбранный муниципалитет" hidden>
+                        <button type="button" class="fullscreen-card__close" aria-label="Закрыть карточку">×</button>
+                        <strong id="fullscreen-card-name"></strong>
+                        <div id="fullscreen-card-index"></div>
+                        <div id="fullscreen-card-colleges"></div>
+                    </aside>
+                    <div id="map-loading" class="map-loading">Загрузка данных…</div>
+                    <div class="map-attribution">
+                        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+                    </div>
+                </div>
+                <aside id="info" class="map-layout__aside">
+                    <div class="empty-state" id="info-placeholder">
+                        <h2 class="panel__title">Муниципалитет</h2>
+                        <p>Нажмите на полигон на карте, чтобы увидеть показатели доступности, колледжи и профили (УГС).</p>
+                    </div>
+                </aside>
+            </section>
+
+            <section id="colleges-table" class="panel panel--table" hidden></section>
+
+            <section class="panel panel--about" aria-labelledby="project-title">
+                <h2 id="project-title" class="panel__title">О проекте</h2>
+                <p>Как место жительства влияет на возможность получить профессию? Карта Conspect Labs показывает, какие направления среднего профессионального образования доступны в каждом российском муниципалитете и как расширяется выбор, если рассматривать колледжи и филиалы дальше от дома. 
+                    Для оценки доступности по муниципалитетам и регионам использованы данные о колледжах и программах в них из мониторинга СПО, 
+                    данные разработанного СберИндексом транспортного автомобильного графа муниципалитетов России (расстояния по автомобильным дорогам между центрами городских округов, муниципальных округов и районов) 
+                    и данные Росстата о численности населения в возрасте 15-25 лет по муниципальным образованиям. Источники и методика оценки доступности приведены на вкладке «О данных».</p>
+            </section>
+
         </div>
 
+        <!-- ===== Регионы ===== -->
+        <div id="regions-view" class="tab-panel" role="tabpanel" aria-labelledby="regions-tab" hidden>
+            <section class="panel">
+                <h2 class="panel__title">Плиточная карта регионов</h2>
+                <p class="text-muted">Число на плитке показывает среднюю транспортную доступность СПО для жителей 15–25 лет: средневзвешенное число УГС, доступных жителям региона с учетом дальности от муниципального образования, в котором они живут.
+                      Нажмите на плитку или название региона в таблице, чтобы открыть карточку региона.</p>
+                <p id="region-tiles-status" role="status">Загрузка карты…</p>
+                <div id="region-tiles-wrap" hidden>
+                    <div class="region-tiles-legend">
+                        <div><strong>Доступность, взвешенные УГС на жителя</strong> <div id="region-tiles-access-scale" class="region-tiles-scale"></div></div>
+                    </div>
+                    <div class="table-wrap"><div id="region-tiles" class="region-tiles"></div></div>
+                </div>
+            </section>
+            <template id="migration-plot-reserve">
+            <section class="panel"><h2 class="panel__title">Образовательная миграция в СПО · 2025</h2>
+            <p>Каждая точка обозначает регион. Приток — доля выпускников других регионов среди поступивших в СПО региона. Отток — доля уехавших среди выпускников школ региона, поступивших в СПО России. Линии показывают медианы. Нажмите на точку для открытия карточки.</p><div id="migration-plot">Загрузка диаграммы…</div></section>
+            </template>
+            <section class="panel">
+                <h2 class="panel__title">Обеспеченность СПО по регионам</h2>
+                <div id="region-summary-note" class="text-muted">
+                    <p>Полоса показывает распределение жителей 15–25 лет по доступности СПО. Нажмите на неё, чтобы увидеть доли и число муниципалитетов. Звёздочкой отмечен неполный охват данных.</p>
+                    <div id="group-key"></div>
+                    <p>Индекс учитывает поездки за пределы региона. Тип образовательной миграции определяется по долям прибывших и выбывших при поступлении в СПО. <span id="migration-thresholds"></span></p>
+                    <details class="access-breakdown"><summary>Как определён тип региона</summary>
+                    <p>Каждая доля сравнивается с медианой по регионам за тот же выпуск мониторинга. Высокой считается доля строго выше медианы. Равенство относится к низкой группе. Сравнение выполняется до округления.</p>
+                    <ul><li><b>Центр притяжения</b> — высокий приток, низкий отток.</li>
+                    <li><b>Активный обмен</b> — высокие приток и отток.</li>
+                    <li><b>Локальная система СПО</b> — низкие приток и отток.</li>
+                    <li><b>Регион оттока</b> — низкий приток, высокий отток.</li></ul>
+                    <p>Учитывается переход из школы одного региона в колледж другого. Он возможен без переезда.</p></details>
+                </div>
+                <p id="region-summary-status" role="status">Загрузка данных…</p>
+                <button type="button" class="btn btn--secondary csv-download" id="regions-csv" title="Полная таблица регионов" disabled>Скачать таблицу CSV</button>
+                <div id="region-summary-wrap" class="table-wrap" hidden>
+                    <table class="data-table region-summary" aria-describedby="region-summary-note">
+                        <thead><tr><th scope="col"><button type="button" class="region-sort" data-sort="rank">Место<span aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="region-sort" data-sort="name">Регион<span aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="region-sort" data-sort="index">УГС в регионе<span aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="region-sort" data-sort="meanAccessibility">Индекс доступности<span aria-hidden="true">↕</span></button></th><th scope="col"><button type="button" class="region-sort" data-sort="noNearbyShare">Без СПО до 50 км<span aria-hidden="true">↕</span></button></th><th scope="col">Группы доступности</th><th scope="col"><button type="button" class="region-sort" data-sort="migrationType">Образовательная миграция в СПО<br>2025 <span aria-hidden="true">↕</span></button></th></tr></thead>
+                        <tbody id="country-total"></tbody>
+                        <tbody id="region-summary-body"></tbody>
+                    </table>
+                </div>
+            </section>
 
-
-
-    <div id="dashboard" style="max-width: 1200px; margin: auto;">
-        <div id="map"></div>
-        <div id="info">
-            <h2>Выберите муниципалитет</h2>
-            <p>Информация появится здесь при клике на полигон.</p>
-            <div id="chart"></div>
         </div>
+
+        <div id="profiles-view" class="tab-panel" role="tabpanel" aria-labelledby="profiles-tab" hidden>
+            <section class="panel">
+                <h2 class="panel__title">Доступность направлений подготовки</h2>
+                <p>В каких направлениях у молодых жителей есть выбор между колледжами? Для сравнения выберите регион и нажмите на заголовок нужного столбца.</p>
+                <div class="college-actions">
+                    <select id="profiles-region" class="field-input" aria-label="Регион анализа" disabled><option value="">Вся Россия</option></select>
+                </div>
+                <p id="profiles-status" role="status">Загрузка данных…</p>
+                <p>Сначала показано, в какой доле регионов, муниципалитетов и колледжей 
+                    представлена УГС. Следующие пять столбцов показывают, сколько людей в возрасте 
+                    15-25 лет проживают в указанном транспортном поясе доступности этой УГС, включая поездки 
+                    в соседние регионы. Местные колледжи входят в пояс до 50 км. 
+                    
+                    <p> Каждый житель относится к одному поясу. 
+                    Под каждой долей указано абсолютное число жителей. Последний столбец отдельно показывает, у кого есть выбор в пределах 50 км.</p>
+                <button type="button" class="btn btn--secondary csv-download" id="profiles-download" title="Все УГС в выбранном регионе или по России" disabled>Скачать таблицу CSV</button>
+                <div class="table-wrap"><table class="data-table" style="min-width:1100px">
+                    <thead><tr><th colspan="2">Направление подготовки</th><th id="profile-presence" colspan="3">Где представлена УГС</th><th colspan="5">Жители 15–25 лет по расстоянию до ближайшего колледжа</th><th>Из них с выбором</th></tr><tr>
+                        <th>Код УГС</th><th>УГС</th>
+                        <th id="profiles-regions-heading"><button type="button" class="region-sort" data-profile-sort="regions">Регионы ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="areas">Муниципалитеты ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="organizations">Колледжи и филиалы ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="daily">До 50 км ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="weekend">50–150 км ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="monthly">150–400 км ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="distant">400–1000 км ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="none">Нет до 1000 км ↕</button></th>
+                        <th><button type="button" class="region-sort" data-profile-sort="choice">Два и более до 50 км ↕</button></th>
+                    </tr></thead><tbody id="profiles-body"></tbody>
+                </table></div>
+                <p class="text-muted">Города федерального значения считаются каждый одной территорией. 
+                    Объём приёма и число свободных мест в расчёт доступности не входят.</p>
+            </section>
+        </div>
+        <div id="colleges-view" class="tab-panel" role="tabpanel" aria-labelledby="colleges-tab" hidden>
+            <section class="panel">
+                <h2 class="panel__title">Конкурентное положение колледжей</h2>
+                <p>Выберите направление подготовки, чтобы сравнить колледжи, которые готовят нужных специалистов. Для колледжей это способ оценить своё положение среди соседних организаций. Для работодателей — найти партнёров для практики и целевого обучения.</p>
+                <div class="reach-questions">
+                    <div><h3>Каков потенциальный рынок колледжа?</h3>Сколько молодых людей живёт в пределах 150 км от колледжа, в том числе в соседних регионах?</div>
+                    <div><h3>С кем конкурирует колледж?</h3>Для каждой УГС показано, сколько других колледжей и филиалов предлагают это направление жителям той же территории. Если конкурентов нет, у всех жителей зоны охвата это единственный вариант.</div>
+                    <div><h3>Какова конкурентная позиция?</h3>Как колледж выглядит на фоне других по охвату молодёжи и уникальности своих направлений подготовки?</div>
+                </div>
+                <div class="territory-filters">
+                    <label>Название колледжа или филиала<input id="college-search" class="field-input" type="search"></label>
+                    <label>Регион<select id="college-region" class="field-input"><option value="">Все регионы</option></select></label>
+                    <div id="college-ugs-dropdown" class="dropdown">
+                        <label for="college-ugs-dropdown-btn">УГС</label>
+                        <button type="button" id="college-ugs-dropdown-btn" class="field-input dropdown__trigger" aria-controls="college-ugs-dropdown-panel" aria-expanded="false">
+                            <span id="college-ugs-current">Выбрать УГС</span><span id="college-ugs-more" hidden></span><span class="dropdown__caret" aria-hidden="true">▾</span>
+                        </button>
+                        <div id="college-ugs-dropdown-panel" class="dropdown__panel" hidden>
+                            <input type="search" id="college-ugs-search" class="field-input" aria-label="Поиск УГС по названию или коду" placeholder="Название или код УГС…" autocomplete="off">
+                            <div id="college-ugs" class="dropdown__list" role="group" aria-label="УГС"></div>
+                            <p id="college-ugs-empty" role="status" hidden>Совпадений нет.</p>
+                            <div class="dropdown__actions">
+                                <button type="button" id="college-ugs-confirm" class="btn btn--primary btn--sm">Выбрать</button>
+                                <button type="button" id="college-ugs-select-all" class="btn btn--ghost btn--sm">Все</button>
+                                <button type="button" id="college-ugs-clear-all" class="btn btn--ghost btn--sm">Снять</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <details class="access-breakdown"><summary>Как читать таблицу</summary>
+                    <p><strong>Потенциальный охват</strong> — число жителей 15–25 лет, которым доступен колледж в пределах 150 км по транспортному графу. В карточке колледжа приведены расчёты для двух расстояний — до 50 и до 150 км.</p>
+                    <p>В основной таблице для каждой укрупнённой группы специальностей (УГС) приведены два показателя конкуренции.</p>
+                    <ul>
+                        <li><strong>Количество конкурентов</strong> — сколько других колледжей и филиалов с той же УГС доступно хотя бы части жителей зоны охвата. Каждый конкурент учитывается один раз. Сам колледж в это число не входит.</li>
+                        <li><strong>В среднем на жителя</strong> — сколько конкурентов доступно одному молодому человеку. Для каждого муниципалитета число конкурентов умножается на численность жителей 15–25 лет. Сумма делится на потенциальный охват колледжа.</li>
+                    </ul>
+                    <p>В карточке колледжа дополнительно указан показатель <strong>«Только здесь»</strong> — уникальный охват, то есть число молодых жителей, которым в пределах указанного расстояния эта УГС доступна только в данном колледже.</p>
+                    <p><strong>Пример. Ичалковский педагогический колледж, Республика Мордовия</strong><br>54.00.00 · Изобразительное и прикладные виды искусств</p>
+                    <div class="table-wrap">
+                        <table class="data-table" aria-label="Охват и конкуренция для Ичалковского педагогического колледжа по УГС 54.00.00">
+                            <thead><tr><th scope="col">Показатель</th><th scope="col">До 50 км</th><th scope="col">До 150 км</th></tr></thead>
+                            <tbody>
+                                <tr><th scope="row">Потенциальный охват, чел.</th><td>7 111</td><td>109 502</td></tr>
+                                <tr><th scope="row">Количество конкурентов</th><td>2</td><td>27</td></tr>
+                                <tr><th scope="row">В среднем на жителя</th><td>0,5</td><td>6,2</td></tr>
+                                <tr><th scope="row">Только здесь (уникальный охват), чел.</th><td>5 174</td><td>2 467</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>При расширении зоны до 150 км колледж доступен большему числу жителей. Одновременно у многих появляется возможность учиться по тому же направлению в других колледжах. Поэтому уникальный охват в этом примере сокращается.</p>
+                    <p><strong>Порядок в основной таблице.</strong> Первыми показаны направления с наименьшим числом конкурентов в пределах 150 км. Если число конкурентов совпадает, выше стоит направление с большим уникальным охватом. По умолчанию колледжи сравниваются по первому направлению в строке.</p>
+                    <p>Один человек может учитываться по нескольким УГС, поэтому складывать значения уникального охвата по направлениям нельзя. Прочерк означает нехватку данных.</p>
+                    <p>Фильтр региона ограничивает список колледжей. При расчёте расстояний учитываются все регионы. Охват оценивается по муниципалитетам с известной численностью молодёжи и транспортными связями. Фактический набор и переезды по этим данным определить нельзя. Число студентов относится ко всему колледжу.</p>
+                </details>
+                <p id="college-status" role="status">Загрузка данных…</p>
+                <div id="college-centrality"></div>
+                <div id="college-results"></div>
+                <details class="access-breakdown"><summary>Размер и профиль организаций</summary><div id="college-dashboard"></div></details>
+                <details class="access-breakdown" id="existing-access"><summary>Распределение по территориям</summary><div id="college-access"></div></details>
+            </section>
+        </div>
+        <dialog class="detail-card" id="region-card" aria-labelledby="region-title"><header><h2 id="region-title"></h2><form method="dialog"><button class="college-dialog-close" aria-label="Закрыть">×</button></form></header><article></article></dialog>
+        <dialog class="detail-card" id="college-dialog" aria-labelledby="college-dialog-title"><form method="dialog"><button class="college-dialog-close" aria-label="Закрыть карточку" title="Закрыть карточку">×</button></form><div id="college-details"></div></dialog>
+        <div id="migration-view" class="tab-panel" role="tabpanel" aria-labelledby="migration-tab" hidden>
+            <section class="panel">
+                <h2 class="panel__title">Куда поступают выпускники школ</h2>
+                <p>Регион получения общего образования сопоставляется с регионом поступления на программы СПО. Учитываются граждане России из соответствующего выпуска школ. Эти данные не показывают, менял ли студент место жительства.</p>
+                <div class="college-actions"><label>Год мониторинга<select class="field-input" id="flow-year"></select></label><label>Регион<select class="field-input" id="flow-region"></select></label></div>
+                <p id="flow-status" role="status">Загрузка данных…</p><div id="flow-stats" class="directory-stats"></div>
+                <p>Положительный баланс означает, что в выбранный регион поступило больше выпускников из других регионов, чем уехало учиться за его пределы. Учтены только опубликованные значения для пар российских регионов. Тире означает отсутствие значения.</p>
+                <button type="button" class="btn btn--secondary csv-download" id="flow-download" title="Межрегиональные потоки за выбранный год" disabled>Скачать таблицу CSV</button>
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>Другой регион</th><th>Из него в выбранный регион, чел.</th><th>Из выбранного региона в него, чел.</th></tr></thead><tbody id="flow-body"></tbody></table></div>
+            </section>
+        </div>
+        <div id="about-view" class="tab-panel" role="tabpanel" aria-labelledby="about-tab" hidden>
+            <section class="panel panel--about">
+                <h2 class="panel__title">Источники данных и лицензии</h2>
+                <ul>
+                    <li>Колледжи, филиалы и УГС — <a href="https://monitoring.miccedu.ru/">мониторинг СПО</a> за 2025 год. При отсутствии сведений об УГС используются данные 2024 года по тому же идентификатору. Карта включает подтверждённые действующие организации из выпуска 2024 года. Для привязки к муниципалитетам используются ОКТМО и координаты организаций из мониторинга.</li>
+                    <li>Для восполнения пропусков в данных о населении используется <a href="https://tochno.st/datasets/bdmo">БД ПМО Росстата</a> за последний доступный год с полным рядом возрастов 15–25. Для городов федерального значения используется <a href="https://rosstat.gov.ru/compendium/document/13284">бюллетень Росстата по полу и возрасту</a>. Даты указаны в карточках.</li>
+                    <li>В данных карты численность жителей 15–25 лет отсутствует для 31 муниципалитета в 19 регионах. Все 31 входят в <a href="https://base.garant.ru/183489/" target="_blank" rel="noopener noreferrer">перечень закрытых административно-территориальных образований (ЗАТО)</a>. В Мурманской области таких округов пять, в Свердловской — четыре (Лесной, Новоуральский, Свободный и Уральский). Для части ЗАТО численность известна, например для Заречного в Пензенской области. Все территории показаны на карте. Средняя доступность СПО и доли молодёжи по группам обеспеченности рассчитываются по муниципалитетам с известной численностью жителей этого возраста.</li>
+                    <li>Картографическая подложка — <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Данные доступны по лицензии <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>. <a href="https://www.openstreetmap.org/fixthemap">Сообщить об ошибке на подложке</a>.</li>
+                    <li>Муниципальные границы, граф транспортных расстояний и основной источник численности населения 15–25 лет за 2024 год — СберИндекс. В графе есть автомобильные и железнодорожные связи. Исключены записи, где длина маршрута даже с допуском 5 км меньше минимально возможного расстояния между территориями. Для поездки между муниципалитетами учитывается кратчайшее из доступных расстояний. Автомобильное расстояние рассчитывается между центрами муниципалитетов, железнодорожное — между ближайшими к ним станциями.</li>
+                    <li>Точки колледжей и филиалов показывают координаты из отчёта организации за соответствующий год мониторинга. Если координаты совпадают, нажатие на точку открывает список организаций. При выборе УГС слой показывает организации, в отчёте которых есть эта группа.</li>
+                    <li>На вкладке «Миграция» используются региональные карты приёма из мониторинга СПО за 2023–2025 годы. Встречные сведения об одном потоке сверяются и учитываются один раз. Год получения общего образования предшествует году мониторинга. Приток — доля выпускников других регионов среди поступивших в СПО региона. Отток — доля уехавших среди выпускников школ региона, поступивших в СПО России. Первое место соответствует максимальной доле прибывших и минимальной доле выбывших. При равных долях до округления место делится. Потоки не входят в индекс транспортной доступности.</li>
+                </ul>
+            </section>
+            <section class="panel panel--about">
+                <h2 class="panel__title">Как рассчитывается обеспеченность</h2>
+                <p>Индекс обеспеченности муниципалитета — сумма весов уникальных УГС, доступных на месте и во всех четырёх транспортных поясах. Для списка колледжей в карточке используются два ближайших пояса. На картограмме отдельно обозначены территории без дорожных данных. Фильтр «Нет доступных УГС» показывает муниципалитеты, где по данным мониторинга ни одной УГС нет ни на месте, ни в пределах 1000 км по транспортному графу. У этих муниципалитетов индекс равен нулю. Пунктиром выделены территории, где СПО доступно только дальше 50 км.</p>
+                <p>Для Москвы, Санкт-Петербурга и Севастополя показатели считаются на уровне города. На карте видны границы внутригородских муниципалитетов.</p>
+                <p>Индекс региона — число уникальных УГС в колледжах и филиалах, расположенных в его административных границах. Группы по муниципальному индексу: «Плохо» — 0–9, «Ниже среднего» — 10–14, «Средне» — 15–19, «Хорошо» — 20–29, «Отлично» — 30 и более. Дробные значения относятся к группе по целой части. Например, 19,875 — это «Средне», а 20 — «Хорошо». Фильтры «СПО только дальше 50, 150 или 400 км» выделяют муниципалитеты с положительным индексом, где в пределах выбранного расстояния колледжей нет. Доли жителей 15–25 лет по группам обеспеченности рассчитаны по муниципалитетам с известной численностью.</p>
+            </section>
+            <section class="panel panel--about">
+                <h2 class="panel__title">Средняя транспортная доступность</h2>
+                <p><strong>Доступность оценивается на уровне укрупнённых групп специальностей (УГС).</strong> Наличие УГС в пределах транспортной доступности означает возможность обучения хотя бы по одной из входящих в неё специальностей. Доступность отдельных профессий и специальностей может быть существенно ниже.</p>
+                <p>Каждая УГС учитывается один раз, с весом ближайшего колледжа или филиала, где она представлена. Для расчёта используются расстояния из транспортного графа СберИндекса. Для Сахалинской области и Камчатского края учитываются только связи внутри региона. Курильский и Южно-Курильский округа связаны только друг с другом. Для Северо-Курильского округа учитываются местные колледжи.</p>
+                <p>Дальние колледжи тоже влияют на индекс, но слабее.</p>
+                <ul>
+                    <li>В своём муниципалитете и до 50 км включительно — вес <strong>1</strong> (повседневный пояс).</li>
+                    <li>Свыше 50 и до 150 км — <strong>0,25</strong> (пояс выходного дня).</li>
+                    <li>Свыше 150 и до 400 км — <strong>0,125</strong> (месячный пояс).</li>
+                    <li>Свыше 400 и до 1000 км — <strong>0,0625</strong> (каникулярный пояс).</li>
+                </ul>
+                <p>За пределами 1000 км вес <strong>0</strong>.</p>
+                <p>Индекс <var>a<sub>i</sub></var> для муниципалитета <var>i</var> рассчитывается как сумма весов всех доступных УГС. Например, 10 УГС в первом поясе, 6 новых во втором, 4 в третьем и 8 в четвёртом дают 10 + 6 × 0,25 + 4 × 0,125 + 8 × 0,0625 = 12,5. При расчёте среднего <var>n<sub>i</sub></var> — число жителей 15–25 лет в муниципалитете, а <var>N</var> — их суммарная численность в учтённых муниципалитетах.</p>
+                <h3>Среднее число доступных УГС</h3>
+                <p>Индекс доступности каждого муниципалитета умножается на число его жителей в возрасте 15–25 лет. Сумма этих произведений делится на общую численность жителей того же возраста в учтённых муниципалитетах.</p>
+                <math display="block" aria-label="Средняя доступность равна сумме произведений численности и доступности по муниципалитетам, делённой на общую численность">
+                    <mover><mi>a</mi><mo>¯</mo></mover><mo>=</mo>
+                    <mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>n</mi><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub></mrow><mi>N</mi></mfrac>
+                </math>
+                <p>Если 30 000 жителям доступны 30 УГС, а 10 000 жителям — 10 УГС, средняя доступность составляет 25 УГС.</p>
+                <p>Если в ближайшем поясе нет СПО, вклад дают УГС из дальних поясов. Если СПО нет во всех доступных по графу поясах, муниципалитет включается в расчёт с нулевым индексом. Из расчёта исключаются муниципалитеты без данных о дорожных связях или о численности жителей 15–25 лет. Если ни один муниципалитет не прошёл проверку данных, в таблице ставится тире. Каждый из трёх городов федерального значения (Москва, Санкт-Петербург и Севастополь) учитывается как одна территория с общей численностью жителей 15–25 лет. В рейтинге выше регион с большей средней доступностью для жителей 15–25 лет. В распределении по группам вся молодёжь федерального города относится к группе его транспортного индекса. В столбцах числа муниципалитетов город даёт одну единицу в этой группе.</p>
+            </section>
         </div>
 
-    <!-- Таблицы с соседями -->
-    <div id="colleges-table" style="margin-top:20px;"></div>
+    </main>
 
+    <footer class="site-footer">
+        <img src="assets/conspect-labs-blue.png" alt="Conspect labs" class="site-footer__logo" width="2092" height="626">
+        <span class="text-muted">Карта доступности среднего профессионального образования в России</span>
+        <address class="site-footer__contacts">
+            <a href="https://t.me/conspect_labs" target="_blank" rel="noopener noreferrer">Telegram · @conspect_labs</a>
+            <span>Почта проекта (готовится к запуску) · info@conspectlabs.org</span>
+        </address>
+    </footer>
 
-    <!-- Пояснительный текст -->
-    <div id="description">
-        <h2>Обзор дашборда</h2>
-        <p>На дашборде показана карта муниципалитетов РФ, для каждого из которых сделана оценка обеспеченности организациями СПО: сколько колледжей доступно на территории муниципального образования и у ближайших соседей - на расстоянии до 50 км (по авто- или жд).
-        <p>Задача дашборда и, в большей степени, набора данных, на котором он основан, - создать базу для аналитики развития сеектора СПО, его связей с промышленными предприятями на местах.
-        <p>Доля школьников в России, выбирающих СПО в качестве элемента своей образовательной траектории, в последние годы растет и сейчас 
-            составляет от 30% до 70% по разным регионам страны, причем в сельской местности больше, чем в городах.
-        <p>Однако, несмотря на рост интереса к СПО, его выбор далеко не всегда свободен. Как показывает карта, в большинстве муниципалитетов школьники могут выбирать из ограниченного числа профессий - не больше 10-15.
-        <p>Лишь крупные промышленные центры могут обеспечивать молодежи широкое предложение профессии - в них представлены практически все возможные группы специальностей.
-        <p>Но уже на небольшом расстоянии от них предложение резко падает. Так, для Подмосковья, севера России, ряда территорий к югу стран характерно существование так называемых 
-            "образовательных пустынь" - территорий с резко сниженным доступом к образованию. Анализ и прогнозирование образовательных траекторий молодежи в таких местах могут 
-            помочь в разработке новых предложений по программам СПО, оценить потребность в общежитиях и перспективы доступности рабочей силы по группам профессий.
-
-        <h2>СПО и УГС</h2>
-        <p>Для каждого муниципалитета на карте отображаются показатели СПО (среднее профессиональное образование) и УГС (ккрупненные группы специальностей). Таблицы показывают доступные колледжи и УГС соседних муниципалитетов.</p>
-
-        <h2>Использование</h2>
-        <p>Чтобы получить данные по конкретному муниципалитету, кликните на его полигон на карте. Информация отобразится справа вместе с графиком. Можно быстро сравнивать показатели между разными муниципалитетами.</p>
-
-        <h2>Данные</h2>
-        <p><b>Источники данных СберИндекс: </b></p>
-        <li><a href="#" target="_blank">Справочник муниципальных образований</a>
-        <li><a href="#" target="_blank">Население МО</a>
-        <li><a href="#" target="_blank">Граф автодорожных и железнодорожных расстояний между МО</a>
-        </p>
-
-        <p><b>Другие источники данных:</b> </p>
-            <li>Мониторинг качества подготовки данных в системе СПО (Минобрнауки РФ): 
-            <a href="https://monitoring.miccedu.ru/?m=spo&year=2024" target="_blank">https://monitoring.miccedu.ru/?m=spo&year=2024</a>
-            <li>Мониторинг является наиболее полным списком организаций СПО в России — в него включены как государственные, так и негосударственные организации.
-            <li>Данные организаций СПО из мониторинга были собраны и привязаны к муниципальным образованиям через ОКТМО первого уровня.
-            <li>СПО, находящиеся в более мелких муниципалитетах — городских и сельских поселениях — соответственно, были отнесены к муниципальным округам, районам, городским округам.
-            <li>Для отображения на карте исходному списку муниципалитетов были сопоставлены организации СПО. Часть муниципалитетов не имеет собственных СПО — они показаны на карте серым цветом.
-        </p>
-
-        <p><b>Итоговый набор данных</b></p>
-            <li>Справочник муниципалитетов
-            <li>Справочник СПО, связанный с муниципалитетами через специальный "короткий код" (пятизначный) МО первого уровня
-            <li>Справочник соседских связей между территориями, размеченных по группам до 50, 51–100, 101–400 км.
-            <li>Справочник УГС, представленных в колледжах, к которым привязаны идентификаторы территорий <code>territory_id</code>, на которых эти колледжи находятся
-            <li>Набор данных и код страницы сайта с картой находятся в публичном репозитории: 
-            <a href="https://github.com/YuliyaTorgasheva/spo_map" target="_blank">https://github.com/YuliyaTorgasheva/spo_map</a>
-        </p>
-
-
-    <script src="main.js"></script>
+    <script src="migration.js?v=5" type="module"></script>
+    <script src="main.js?v=71" type="module"></script>
+    <script src="regions.js?v=43" type="module"></script>
+    <script src="profiles.js?v=6" type="module"></script>
 </body>
 </html>
-
-

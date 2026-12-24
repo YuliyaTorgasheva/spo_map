@@ -1,0 +1,4 @@
+akkred_spo = pd.read_csv(r'C:\Users\yuliy\Education_Projects\lic_reestr\akkred_to_spo_map.csv')
+akkred_spo['INN'] = akkred_spo['INN'].astype(str)
+akkred_spo['EduOrgINN'] = akkred_spo['EduOrgINN'].astype(str)
+akkred_spo

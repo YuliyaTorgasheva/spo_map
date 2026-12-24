@@ -1,0 +1,7 @@
+import geopandas as gpd
+
+# Упрощаем полигоны
+gdf['geometry'] = gdf['geometry'].simplify(0.001, preserve_topology=True)
+
+# Сохраняем в GeoJSON для фронтенда
+gdf.to_file("municipalities_simplified.geojson", driver="GeoJSON")

@@ -1,0 +1,6 @@
+#Граф расстояний
+
+connection = pd.read_parquet(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\connection.parquet', engine='fastparquet')
+connection['territory_id_x'] = connection['territory_id_x'].astype(str).apply(lambda x:x.split('.0')[0])
+connection['territory_id_y'] = connection['territory_id_y'].astype(str).apply(lambda x:x.split('.0')[0])
+connection

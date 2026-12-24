@@ -1,0 +1,21 @@
+final_spo_df = result_df[['municipal_district_name_short', 'oktmo_base', 'municipal_district_name',
+       'municipal_district_type', 'municipal_district_status', 'municipal_district_center',
+       'year_from', 'year_to', 'territory_id', 'region_name',
+       'municipal_district_center_lat', 'municipal_district_center_lon',
+       'oktmo_short_spo',
+       'наименование образовательной организации', 'main_organization',
+       'org_id', 'inn', 'kpp',
+       'short_name', 'full_name', 'head_name', 'registration_date', 'filial',
+        'address', 'longitude',
+       'latitude', 'web-сайт', 'ведомственная принадлежность', 'учредитель(и)',
+       'специфика организации в части реализации программ СПО',
+       'целевая направленность потенциального работодателя выпускников',
+       'filials_list', 'total_students', 'ochno_students', 'budget_students',
+       'paid_students', 'link', 'Математические и естественные науки',
+       'Инженерное дело, технологии и технические науки',
+       'Здравоохранение и медицинские науки',
+       'Сельское хозяйство и сельскохозяйственные науки', 'Науки об обществе',
+       'Образование и педагогические науки', 'Гуманитарные науки',
+       'Искусство и культура', '_merge2']]
+final_spo_df['org_id'] = final_spo_df['link'].astype(str).apply(lambda x: x.split('=')[-1])
+final_spo_df

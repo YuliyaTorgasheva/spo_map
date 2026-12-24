@@ -1,0 +1,1 @@
+unique_orgs_df = akkred_spo[['INN', 'FullName','Edu_Org_Address']].drop_duplicates()

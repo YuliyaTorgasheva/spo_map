@@ -1,0 +1,5 @@
+
+# # --- 3. Объединяем результаты ---
+result_df = pd.concat([found_spo, fallback_merge], ignore_index=True)
+
+result_df

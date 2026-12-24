@@ -1,0 +1,6 @@
+#ну их в качель эти аккредитации
+# final_merged_df = pd.read_csv('spo_monitr_dadata_akkred_added.csv')
+# final_merged_df['oktmo_short'] = final_merged_df['oktmo'].astype(str)
+# final_merged_df['oktmo_short'] = final_merged_df['oktmo_short'].str.replace('.0','')
+# final_merged_df['oktmo_short'] = final_merged_df['oktmo_short'].str[:5]
+# final_merged_df

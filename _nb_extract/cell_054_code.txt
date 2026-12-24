@@ -1,0 +1,7 @@
+mun_spo_ugs_quant = mun_spo_ugs_quant.merge(gdf[['territory_id','geometry']],on='territory_id', how='left')
+# mun_spo_ugs_quant['total_ugs_under_50km'] = mun_spo_ugs_quant['unique_profiles_0_50'] + mun_spo_ugs_quant['ugs_count']
+# #индекс доступности - отношение количества УГН в мун-те и на расстоянии до 50 км от него в отношении к общему числу УГН СПО в России
+# #всего 42 УГН
+# mun_spo_ugs_quant['index'] = mun_spo_ugs_quant['total_ugs_under_50km']/42*100
+mun_spo_ugs_quant = mun_spo_ugs_quant[mun_spo_ugs_quant['territory_id']!='1318']
+mun_spo_ugs_quant

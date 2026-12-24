@@ -1,0 +1,12 @@
+#добавляем данные по УГС для каждого колледжа
+final_final = final_spo_df.merge(
+    ugs_df, on = 'org_id', how='left'
+)
+final_final['org_id'] = final_final['org_id'].replace('nan', np.nan)
+final_final['ugs_code'] = final_final['ugs_code'].replace('nan', np.nan)
+final_final['ugs_name'] = final_final['ugs_name'].replace('nan', np.nan)
+#добавляем данные о населении 15-24 для каждого муниципалитета
+final_final = final_final.merge(population_young,on='territory_id', how='left')
+final_final['territory_id'] = final_final['territory_id'].astype(str).apply(lambda x:x.split('.0')[0])
+final_final
+final_final

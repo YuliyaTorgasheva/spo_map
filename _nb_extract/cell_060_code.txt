@@ -1,0 +1,37 @@
+import pandas as pd
+import json
+
+territory_neighbors = {}
+
+territory_ids = mun_spo_ugs_quant['territory_id'].unique()
+
+for tid in territory_ids:
+    neighbors_by_cat = {'0-50': [], '51-100': [], '101-400': [], '400+': []}
+    
+    subset = connections_around[
+        (connections_around['territory_id_x'] == tid) | 
+        (connections_around['territory_id_y'] == tid)
+    ]
+    
+    for _, row in subset.iterrows():
+        neighbor_id = row['territory_id_y'] if row['territory_id_x'] == tid else row['territory_id_x']
+        neighbor_id = str(neighbor_id)
+
+        # берем категорию как строку напрямую
+        cat = str(row['distance_category'])
+        if cat not in neighbors_by_cat:
+            cat = '400+'  # на случай некорректных значений
+
+        neighbors_by_cat[cat].append(neighbor_id)
+    
+    # убираем дубли
+    for key in neighbors_by_cat:
+        neighbors_by_cat[key] = list(set(neighbors_by_cat[key]))
+    
+    territory_neighbors[str(tid)] = neighbors_by_cat
+
+# Сохраняем JSON
+with open('spo_map/data/territory_neighbors.json', 'w', encoding='utf-8') as f:
+    json.dump(territory_neighbors, f, ensure_ascii=False, indent=2)
+
+territory_neighbors

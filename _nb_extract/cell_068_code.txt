@@ -1,0 +1,6 @@
+https://github.com/YuliyaTorgasheva/spo_map_test.git
+git init
+git remote add origin https://github.com/YuliyaTorgasheva/spo_map_test.git
+git add .
+git commit -m "update"
+git push -u origin master

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" role="img" aria-label="Conspect labs">
+  <rect x="0" y="6" width="36" height="36" rx="8" fill="#0C54A0"/>
+  <circle cx="18" cy="18" r="5" fill="#E6EDF5"/>
+  <rect x="14" y="24" width="8" height="10" rx="2" fill="#E6EDF5"/>
+  <text x="46" y="31" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="20" fill="#0C54A0">Conspect</text>
+  <text x="148" y="31" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="20" fill="#002C71">labs</text>
+</svg>

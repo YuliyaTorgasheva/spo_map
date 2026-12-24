@@ -1,0 +1,7 @@
+#Добавим данные по УГН для каждого колледжа
+ugs_df = pd.read_csv(r'C:\Users\yuliy\Education_Projects\miccedu_parse\monitor_spo_2024_ugs2.csv')
+ugs_df['org_id'] = ugs_df['link'].astype(str).apply(lambda x: x.split('=')[-1])
+ugs_df['ugs_code'] = ugs_df['UGS_code_and_name'].astype(str).apply(lambda x: x.split(' - ')[0])
+ugs_df['ugs_name'] = ugs_df['UGS_code_and_name'].astype(str).apply(lambda x: x.split(' - ')[1])
+ugs_df = ugs_df[['link','org_id','UGS_code_and_name','ugs_code', 'ugs_name']]
+ugs_df

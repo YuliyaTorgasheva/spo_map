@@ -1,0 +1,27 @@
+import pandas as pd
+
+# --- 1. Считаем СПО и уникальные UGS по муниципалитетам (только найденные) ---
+mun_spo_ugs_quant = final_final.groupby(
+    ['oktmo_base','region_name','municipal_district_name_short']
+).agg(
+    spo_count=('org_id','nunique'),
+    ugs_count=('ugs_code','nunique')
+).reset_index()
+
+# --- 2. Создаём полный список муниципалитетов ---
+#'oktmo_short_spo', нужен для связи с колледжами
+all_muns = final_final[['oktmo_base','oktmo_short_spo','territory_id','region_name','municipal_district_name_short','municipal_district_type','population_15_25']].drop_duplicates()
+
+# --- 3. Объединяем, чтобы учесть муниципалитеты без СПО/UGS ---
+mun_spo_ugs_quant = all_muns.merge(
+    mun_spo_ugs_quant,
+    on=['oktmo_base','region_name','municipal_district_name_short'],
+    how='left'
+)
+mun_spo_ugs_quant['territory_id'] =  mun_spo_ugs_quant['territory_id'].astype(str).apply(lambda x:x.split('.0')[0])
+# --- 4. Заменяем NaN на 0 ---
+mun_spo_ugs_quant['spo_count'] = mun_spo_ugs_quant['spo_count'].fillna(0).astype(int)
+mun_spo_ugs_quant['ugs_count'] = mun_spo_ugs_quant['ugs_count'].fillna(0).astype(int)
+
+mun_spo_ugs_quant
+

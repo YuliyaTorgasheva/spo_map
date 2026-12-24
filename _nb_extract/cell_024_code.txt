@@ -1,0 +1,24 @@
+#муниципальные образования приведены на уровне 1 уровня, поэтому можно обрезать октмо до -2 
+# Вторая ступень классификации
+# хх-XXX-ххх-ххх
+#таким образом, первые 5 цифр слева означают регион и мун обр первого уровня
+# Группировка по муниципальным образованиям верхнего уровня
+# https://ru.wikipedia.org/wiki/%D0%9E%D0%B1%D1%89%D0%B5%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9_%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%82%D0%BE%D1%80_%D1%82%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%B9_%D0%BC%D1%83%D0%BD%D0%B8%D1%86%D0%B8%D0%BF%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D1%85_%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9
+#справочник с territory_id и условной географией
+base = pd.read_excel(r'C:\Users\yuliy\Education_Projects\edu_database\sberindex_data\t_dict_municipal_districts.xlsx')
+#добавим названия регионов из аккред
+base = base.merge(region_bench[['rosobr_akkred','region_sber_index']],
+                  left_on = 'region_name',
+                  right_on='region_sber_index',
+                  how='left'
+)
+base = base.rename(columns = {'oktmo':'oktmo_base'})
+base['oktmo_base'] = base['oktmo_base'].str.replace('-','')
+base['oktmo_base'] = base['oktmo_base'].apply(lambda x: x.zfill(11))
+base['oktmo_short_base'] = base['oktmo_base'].str[:5]
+#отбираем только существующие муниципалитеты
+#если для мун-та была только одна запись, она остается
+idx = base.groupby('territory_id')['year_from'].idxmax()
+base = base.loc[idx].reset_index(drop=True)
+
+base

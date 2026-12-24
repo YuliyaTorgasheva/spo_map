@@ -1,0 +1,30 @@
+import geopandas as gpd
+
+# --- если ваш датафрейм еще не GeoDataFrame ---
+gdf2 = gpd.GeoDataFrame(mun_spo_ugs_quant, geometry='geometry')
+
+# --- обязательно приводим систему координат к WGS84 ---
+gdf2 = gdf2.to_crs("EPSG:4326")
+
+# --- оставляем только нужные поля ---
+# cols = [
+#     'territory_id', 'oktmo_base', 'region_name', 'municipal_district_name_short',
+#     'municipal_district_type', 'spo_count', 'ugs_count',
+#     'unique_profiles_0_50', 'unique_profiles_51_100', 'unique_profiles_101_400',
+#      'geometry'
+# ]
+# gdf2 = gdf2[cols]
+
+# --- немного "почистим" данные ---
+gdf2 = gdf2.dropna(subset=['geometry'])
+
+gdf2['spo_count'] = gdf2['spo_count'].astype(int)
+gdf2['ugs_count'] = gdf2['ugs_count'].astype(int)
+
+# --- упрощаем геометрию, чтобы карта грузилась быстрее ---
+gdf2['geometry'] = gdf2['geometry'].simplify(0.001, preserve_topology=True)
+
+# --- сохраняем в GeoJSON ---
+gdf2.to_file("spo_map/data/municipalities.geojson", driver="GeoJSON", encoding="utf-8")
+
+print("✅ Файл municipalities.geojson успешно сохранён!")

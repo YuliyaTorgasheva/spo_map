@@ -1,0 +1,2 @@
+gdf['territory_id'] = gdf['territory_id'].astype(str).apply(lambda x:x.split('.0')[0])
+gdf

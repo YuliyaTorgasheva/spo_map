@@ -1,0 +1,69 @@
+000	markdown	100	<h1>Объединяем данные мониторинга, дадаты, аккредитаций и сбер индекс до уровня муниципалитетов</h1>
+001	markdown	422	Задачи:
+002	markdown	49	<h3>Добавляем данные из мониторинга и дадаты</h3>
+003	code	441	#добавляем файл со списком СПО из мониторнинга (это базовый список СПО) и обогащенный ИНН и октмо из дадаты
+004	markdown	38	<h2>Добавляем данные аккредитаций</h2>
+005	code	477	#формуирется из файла lic_akkred/akkred_clean
+006	code	218	akkred_spo = pd.read_csv(r'C:\Users\yuliy\Education_Projects\lic_reestr\akkred_to_spo_map.csv')
+007	code	60	akkred_inn_list = akkred_spo['INN'].unique()
+008	code	85	unique_orgs_df = akkred_spo[['INN', 'FullName','Edu_Org_Address']].drop_duplicates()
+009	code	2335	import pandas as pd
+010	code	60	final_merged_df.to_csv('spo_monitr_dadata_akkred_added.csv')
+011	code	69	final_merged_df['наименование образовательной организации'].nunique()
+012	markdown	57	<h2>К данным по муниципалитетам добавляем данные СПО</h2>
+013	markdown	26	<h3>Данные Сбериндекс</h3>
+014	code	91	region_bench = pd.read_excel(r'C:\Users\yuliy\Education_Projects\data\regions_bench.xlsx')
+015	code	403	#справочник с territory_id и условной географией
+016	code	556	#Численность населения
+017	code	42	population_young['population_15_25'].sum()
+018	markdown	27	<h4>география полигоны</h4>
+019	code	1466	import geopandas as gpd
+020	code	223	import geopandas as gpd
+021	code	99	# gdf[['territory_id','datalens_geom']].to_csv('municipal_districts_for_datalens.csv', index=False)
+022	code	135	в даталенз работает, но все 2,6 тыс полигонов не может загрузить. Возможно, придется вернуться к точкам или попобовать упрощать границы
+023	markdown	67	<h2>Добавляем к списку муниципалитетов данные данные колледжей</h2>
+024	code	1521	#муниципальные образования приведены на уровне 1 уровня, поэтому можно обрезать октмо до -2 
+025	code	353	#ну их в качель эти аккредитации
+026	code	1036	#добавляем перекодировочную таблицу Росстата - часть найденных ОКТМО для СПО успели поменяться с момента формирования набора данных СберИндекс
+027	code	2057	#используем только мониторинг
+028	code	276	#добавляем вручную октмо, которые совсем не нашлись в данных, но были найдены вручную
+029	code	530	# Обновляем oktmo_short_spo в final_merged_df по short_name и address
+030	code	4	base
+031	code	1131	# задача - для муниципалитета найти все СПО и мун-ты для всех СПО. То есть часть мун-в могут остаться без данных, это нормально
+032	code	50	found_spo
+033	code	13	not_found_spo
+034	code	758	# --- 1. Выбираем из base муниципалитеты без совпадений в первом merge ---
+035	code	118	# # --- 3. Объединяем результаты ---
+036	code	131	#уточнение октмо для ненайденных
+037	code	40	fallback_merge['_merge2'].value_counts()
+038	markdown	112	ВСЕ найдено - 2629 октмо базы, 4461 колледж из мониторинга
+039	code	1329	final_spo_df = result_df[['municipal_district_name_short', 'oktmo_base', 'municipal_district_name',
+040	code	499	#Добавим данные по УГН для каждого колледжа
+041	code	12	final_spo_df
+042	code	604	#добавляем данные по УГС для каждого колледжа
+043	markdown	66	<h2>Расчет обеспеченности в данном и соседних муниципалитетах</h2>
+044	code	1135	import pandas as pd
+045	code	374	#Граф расстояний
+046	code	17	connection.dtypes
+047	code	169	# Для каждого мун обра надо выбрать соседей, которые находятся на расстоянии до 60 км, и составить
+048	code	3352	import pandas as pd
+049	code	25	mun_spo_ugs_quant.columns
+050	markdown	43	<h2>Формирование итоговых справочников</h2>
+051	markdown	23	<h3>Муниципалитеты</h3>
+052	code	90	gdf['territory_id'] = gdf['territory_id'].astype(str).apply(lambda x:x.split('.0')[0])
+053	markdown	31	<h4>Индекс доступности СПО</h4>
+054	code	558	mun_spo_ugs_quant = mun_spo_ugs_quant.merge(gdf[['territory_id','geometry']],on='territory_id', how='left')
+055	code	1039	import geopandas as gpd
+056	markdown	26	<h3>Справочник связей</h3>
+057	code	10	connection
+058	code	610	# Для каждого муниципалитета выделены пары с расстоянием до 50, 51-100, 101-400 км
+059	code	46	connection_under_50['territory_id_x'].unique()
+060	code	1171	import pandas as pd
+061	markdown	29	<h3>Справочник колледжей</h3>
+062	code	19	final_final.columns
+063	code	11	final_final
+064	code	1668	final_final_spo_json = final_final[['oktmo_short_spo','territory_id','наименование образовательной организации',
+065	code	1504	import pandas as pd
+066	code	70	git remote add origin https://github.com/YuliyaTorgasheva/spo_map.git
+067	code	1029	Набор данных с демонстрационным дашбордом, в котором к данным СберИндекс (муниципальным образованиям, численности населения, графу расстояний) добавле
+068	code	195	https://github.com/YuliyaTorgasheva/spo_map_test.git

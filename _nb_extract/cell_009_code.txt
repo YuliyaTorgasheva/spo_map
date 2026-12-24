@@ -1,0 +1,55 @@
+import pandas as pd
+
+# Получить уникальные организации из аккредитаций (уникальные пары ИНН-Название-Адрес)
+unique_orgs_df = akkred_spo[['INN', 'FullName', 'Edu_Org_Address']].drop_duplicates()
+
+new_rows = []
+
+for idx, row in miccedu_dadata.iterrows():
+    inn = row['inn']
+    org_name = row['наименование образовательной организации']
+    address = row['address'] if 'address' in row else row.get('Edu_Org_Address', '')
+    filial = row['filial'] if 'filial' in row else False
+
+    candidates = unique_orgs_df[unique_orgs_df['INN'] == inn]
+
+    if not filial:
+        if len(candidates) > 0:
+            chosen = candidates.iloc[0]
+            merged = {**row, **chosen, 'match_found': True}
+            new_rows.append(merged)
+        else:
+            new_rows.append({**row, 'match_found': False, 'user_note': 'no match'})
+    else:
+        if len(candidates) > 0:
+            print(f"\nФилиал, исходная запись:\nНазвание: {org_name}\nИНН: {inn}\nАдрес: {address}\nДоступны варианты для выбора:")
+            for i, (_, c) in enumerate(candidates.iterrows(), 1):
+                print(f"{i}: Название: {c['FullName']}, Адрес: {c['Edu_Org_Address']}")
+
+            user_choice = input("Введите номер выбранной организации, или любую НЕ цифру для пропуска: ").strip()
+            if user_choice.isdigit():
+                idx_choice = int(user_choice)
+                if 1 <= idx_choice <= len(candidates):
+                    chosen = candidates.iloc[idx_choice - 1]
+                    merged = {**row, **chosen, 'match_found': True}
+                    new_rows.append(merged)
+                else:
+                    print("Ошибка: номер вне диапазона. Выбор пропущен.")
+                    new_rows.append({**row, 'match_found': False, 'user_note': 'invalid index/cancelled'})
+            else:
+                print("Выбор отменен пользователем.")
+                new_rows.append({**row, 'match_found': False, 'user_note': 'cancelled by non-digit input'})
+        else:
+            new_rows.append({**row, 'match_found': False, 'user_note': 'no match'})
+
+final_org_df = pd.DataFrame(new_rows)
+
+# Финальное слияние с аккредитациями (сохраняет все строки из final_org_df)
+final_merged_df = final_org_df.merge(
+    akkred_spo,
+    left_on=['INN', 'FullName'],
+    right_on=['INN', 'FullName'],
+    how='left'
+)
+
+final_merged_df

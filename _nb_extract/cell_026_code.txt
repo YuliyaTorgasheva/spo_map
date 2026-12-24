@@ -1,0 +1,13 @@
+#добавляем перекодировочную таблицу Росстата - часть найденных ОКТМО для СПО успели поменяться с момента формирования набора данных СберИндекс
+#поэтому для колледжей, где нет совпадения по ОКТМО с мун-ми, будем применять старые ОКТМО для них
+oktmo_recode = pd.read_csv(r'C:\Users\yuliy\Education_Projects\edu_database\spo_map_project\data-20251001T1010-structure-20231110T1511.csv',
+                           sep=';',
+                           encoding ='windows-1251')
+
+oktmo_recode['Аннулированный код'] = oktmo_recode['Аннулированный код'].astype(str).apply(lambda x: x.zfill(11))
+oktmo_recode['Действующий код'] = oktmo_recode['Действующий код'].astype(str).apply(lambda x: x.zfill(11))
+oktmo_recode['oktmo_short_spo'] = oktmo_recode['Действующий код'].str[:5]
+oktmo_recode['oktmo_short_spo_old'] = oktmo_recode['Аннулированный код'].str[:5]
+oktmo_recode = oktmo_recode[['oktmo_short_spo','oktmo_short_spo_old']].drop_duplicates()
+oktmo_recode = oktmo_recode[oktmo_recode['oktmo_short_spo'].notna()].drop_duplicates()
+oktmo_recode

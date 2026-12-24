@@ -1,0 +1,44 @@
+#используем только мониторинг
+#добавляем файл со списком СПО из мониторнинга (это базовый список СПО) и обогащенный ИНН и октмо из дадаты
+#search_source - указывает на то, что соответствия по названию найдены по головной организации, для таких случаев нужно ручное подвтерждение в реестре аккред
+#создано в dadata_get_spo
+import pandas as pd
+import numpy as np
+miccedu_dadata = pd.read_excel('Список СПО final.xlsx')
+miccedu_dadata['inn'] = miccedu_dadata['inn'].astype(str)
+
+final_merged_df = miccedu_dadata.copy()
+final_merged_df['oktmo_true'] = final_merged_df['oktmo_true'].astype(str).apply(lambda x:x.split('.')[0])
+final_merged_df['oktmo'] = final_merged_df['oktmo'].astype(str).apply(lambda x:x.split('.')[0])
+# непонтно, ккой из октмо лучше - в обоих колонках встречаются грязные значения 00...
+#  Приведение к строкам и заполнение нулями до 11 знаков, если нужно
+final_merged_df['oktmo'] = final_merged_df['oktmo'].astype(str).str.zfill(11)
+final_merged_df['oktmo_true'] = final_merged_df['oktmo_true'].astype(str).str.zfill(11)
+
+# Создаём колонку с «истинным» ОКТМО
+
+def choose_oktmo(row):
+    o = row['oktmo']
+    t = row['oktmo_true']
+    
+    # Если какая-либо колонка начинается не с двух или трёх нулей
+    if o[:2] not in ['00', '000'] or t[:2] not in ['00', '000']:
+        # берём ту, что не с двумя нулями слева, или любую, если обе норм
+        return o if o[:2] not in ['00', '000'] else t
+    
+    # Если обе колонки с 2-3 нулями слева, но строки разные
+    if o != t:
+        return t
+    
+    # Если обе одинаковые с 2-3 нулями слева
+    n_zeros = max(len(o) - len(o.lstrip('0')), len(t) - len(t.lstrip('0')))
+    return t[n_zeros:]  # убираем ведущие нули
+
+# Применяем
+final_merged_df['oktmo_final'] = final_merged_df.apply(choose_oktmo, axis=1)
+
+final_merged_df['oktmo_short_spo'] = final_merged_df['oktmo_final'].str[:5]
+final_merged_df = final_merged_df.merge(oktmo_recode,on='oktmo_short_spo',how='left')
+final_merged_df = final_merged_df.drop(columns = ['search_source','status_x','status_y','dadata_region'])
+
+final_merged_df

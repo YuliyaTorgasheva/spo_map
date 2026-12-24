@@ -1,0 +1,2 @@
+akkred_inn_list = akkred_spo['INN'].unique()
+akkred_inn_list

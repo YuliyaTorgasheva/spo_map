@@ -1,0 +1,8 @@
+#добавляем файл со списком СПО из мониторнинга (это базовый список СПО) и обогащенный ИНН и октмо из дадаты
+#search_source - указывает на то, что соответствия по названию найдены по головной организации, для таких случаев нужно ручное подвтерждение в реестре аккред
+#создано в dadata_get_spo
+import pandas as pd
+miccedu_dadata = pd.read_excel('Список СПО final.xlsx')
+miccedu_dadata['inn'] = miccedu_dadata['inn'].astype(str)
+
+miccedu_dadata
