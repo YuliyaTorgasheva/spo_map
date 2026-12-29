@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Карта доступности СПО — Conspect labs</title>
+    <link rel="canonical" href="https://spo.conspectlabs.org/">
+    <meta property="og:url" content="https://spo.conspectlabs.org/">
     <meta name="description" content="Как место жительства влияет на возможность получить профессию? Карта показывает, какие направления среднего профессионального образования доступны жителям России и как далеко до ближайших колледжей и филиалов.">
     <meta property="og:title" content="Карта доступности СПО — Conspect labs">
     <meta property="og:type" content="website">
@@ -20,7 +22,7 @@
 
     <header class="site-header">
         <div class="site-header__inner">
-            <a class="brand" href="#" aria-label="Conspect labs">
+            <a class="brand" href="https://conspectlabs.org/" aria-label="На главную Conspect Labs">
                 <img src="assets/conspect-labs-blue.png" alt="Conspect labs" class="brand__logo" width="2092" height="626">
             </a>
             <div class="site-header__text">
@@ -119,7 +121,7 @@
                 <h2 id="project-title" class="panel__title">О проекте</h2>
                 <p>Как место жительства влияет на возможность получить профессию? Карта Conspect Labs показывает, какие направления среднего профессионального образования доступны в каждом российском муниципалитете и как расширяется выбор, если рассматривать колледжи и филиалы дальше от дома. 
                     Для оценки доступности по муниципалитетам и регионам использованы данные о колледжах и программах в них из мониторинга СПО, 
-                    данные разработанного СберИндексом транспортного автомобильного графа муниципалитетов России (расстояния по автомобильным дорогам между центрами городских округов, муниципальных округов и районов) 
+                    данные транспортного графа СберИндекса об автомобильных и железнодорожных расстояниях
                     и данные Росстата о численности населения в возрасте 15-25 лет по муниципальным образованиям. Источники и методика оценки доступности приведены на вкладке «О данных».</p>
             </section>
 
@@ -280,6 +282,9 @@
         </div>
         <div id="about-view" class="tab-panel" role="tabpanel" aria-labelledby="about-tab" hidden>
             <section class="panel panel--about">
+                <h2 class="panel__title">Скачать данные</h2>
+                <p><a href="data/municipalities.csv" download>Скачать таблицу муниципалитетов (.csv)</a> · <a href="https://github.com/YuliyaTorgasheva/spo_map/tree/HEAD/data">Все данные и описание полей на GitHub</a></p>
+                <p>В таблице каждый город федерального значения представлен одной строкой. Пустые ячейки обозначают пропуски или неприменимые показатели.</p>
                 <h2 class="panel__title">Источники данных и лицензии</h2>
                 <ul>
                     <li>Колледжи, филиалы и УГС — <a href="https://monitoring.miccedu.ru/">мониторинг СПО</a> за 2025 год. При отсутствии сведений об УГС используются данные 2024 года по тому же идентификатору. Карта включает подтверждённые действующие организации из выпуска 2024 года. Для привязки к муниципалитетам используются ОКТМО и координаты организаций из мониторинга.</li>
