@@ -1,4 +1,4 @@
-import {rankNote,rate} from './migration-format.js?v=3';
+import {rankNote,rate,partialRegions,partialNote} from './migration-format.js?v=4';
 import { AVAILABILITY_GROUPS, availabilityGroup } from './availability.js?v=9';
 import { renderRegionTiles } from './region-tiles.js?v=14';
 
@@ -343,6 +343,10 @@ async function migrationSummary(box, name) {
         const {names, flows} = migrationData;
         const latest = Object.keys(migrationRanks).sort().at(-1);
         const id = Object.keys(migrationRanks[latest]).find(key=>migrationRanks[latest][key].region===name);
+        if (!id && [...partialRegions].some(key=>names[key]?.trim()===name.trim())) {
+            box.replaceChildren(part('h3','География приёма'),part('p',partialNote));
+            return;
+        }
         if (!id) throw Error(name);
         box.replaceChildren(part('h3','Куда поступают выпускники школ'));
         const flow = migrationRanks[latest][id];
@@ -418,7 +422,7 @@ function profileSummary(box, name) {
     download.title='Все УГС региона и все пояса доступности';
     download.type = 'button';
     download.onclick = () => window.downloadRegionProfiles(name);
-    const full=part('button','Открыть вкладку «УГС» →','btn btn--secondary');
+    const full=part('button','Открыть вкладку «Направления подготовки» →','btn btn--secondary');
     full.onclick=()=>{
         card.close();
         document.getElementById('profiles-tab').click();

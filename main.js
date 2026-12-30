@@ -232,7 +232,7 @@ Promise.all([
         try {
             initColleges(collegesData, ugsData, geoData, ugsCatalog, collegeWebsite, territoryNeighbors);
         } catch (error) {
-            console.error('Ошибка вкладки «Колледжи»', error);
+            console.error('Ошибка вкладки «Охват и конкуренция между колледжами»', error);
             document.getElementById('college-status').textContent = 'Не удалось построить таблицу колледжей. Карты загружаются отдельно.';
         }
         window.SpoMapData = { collegesData, ugsData, territoryNeighbors, geoData, ugsCatalog };

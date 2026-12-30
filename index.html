@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>Карта доступности СПО — Conspect labs</title>
+    <title>Атлас российского СПО — Conspect labs</title>
     <link rel="canonical" href="https://spo.conspectlabs.org/">
     <meta property="og:url" content="https://spo.conspectlabs.org/">
-    <meta name="description" content="Как место жительства влияет на возможность получить профессию? Карта показывает, какие направления среднего профессионального образования доступны жителям России и как далеко до ближайших колледжей и филиалов.">
-    <meta property="og:title" content="Карта доступности СПО — Conspect labs">
+    <meta name="description" content="Какие профессии в России можно получить рядом с домом, а за какими придётся ехать в другой город или регион?">
+    <meta property="og:title" content="Атлас российского СПО — Conspect labs">
     <meta property="og:type" content="website">
-    <meta property="og:description" content="Как место жительства влияет на возможность получить профессию? Карта показывает, какие направления среднего профессионального образования доступны жителям России рядом с домом.">
+    <meta property="og:description" content="Какие профессии в России можно получить рядом с домом, а за какими придётся ехать в другой город или регион?">
     <link rel="icon" href="assets/favicon.ico" sizes="any">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-    <link rel="stylesheet" href="style.css?v=52">
+    <link rel="stylesheet" href="style.css?v=54">
     <link href="assets/maplibre-gl.css" rel="stylesheet" />
     <script src="assets/maplibre-gl.js" defer></script>
 </head>
@@ -26,16 +26,16 @@
                 <img src="assets/conspect-labs-blue.png" alt="Conspect labs" class="brand__logo" width="2092" height="626">
             </a>
             <div class="site-header__text">
-                <h1 class="site-title">Карта доступности СПО</h1>
-                <p class="site-subtitle">Как место жительства влияет на возможность получить профессию?</p>
+                <h1 class="site-title">Атлас российского СПО</h1>
+                <p class="site-subtitle">Какие профессии в России можно получить рядом с домом, а за какими придётся ехать в другой город или регион?</p>
             </div>
         </div>
         <nav class="app-tabs" role="tablist" aria-label="Разделы">
             <button type="button" id="map-tab" class="app-tab active" data-tab="map-view" role="tab" aria-controls="map-view" aria-selected="true">Карта доступности</button>
-            <button type="button" id="regions-tab" class="app-tab" data-tab="regions-view" role="tab" aria-controls="regions-view" aria-selected="false">Регионы</button>
-            <button type="button" id="profiles-tab" class="app-tab" data-tab="profiles-view" role="tab" aria-controls="profiles-view" aria-selected="false">УГС</button>
-            <button type="button" id="colleges-tab" class="app-tab" data-tab="colleges-view" role="tab" aria-controls="colleges-view" aria-selected="false">Колледжи</button>
-            <button type="button" id="migration-tab" class="app-tab" data-tab="migration-view" role="tab" aria-controls="migration-view" aria-selected="false">Миграция</button>
+            <button type="button" id="regions-tab" class="app-tab" data-tab="regions-view" role="tab" aria-controls="regions-view" aria-selected="false">Региональные рынки СПО</button>
+            <button type="button" id="profiles-tab" class="app-tab" data-tab="profiles-view" role="tab" aria-controls="profiles-view" aria-selected="false">Направления подготовки</button>
+            <button type="button" id="colleges-tab" class="app-tab" data-tab="colleges-view" role="tab" aria-controls="colleges-view" aria-selected="false">Охват и конкуренция между колледжами</button>
+            <button type="button" id="migration-tab" class="app-tab" data-tab="migration-view" role="tab" aria-controls="migration-view" aria-selected="false">География приёма</button>
             <button type="button" id="about-tab" class="app-tab" data-tab="about-view" role="tab" aria-controls="about-view" aria-selected="false">О данных</button>
         </nav>
     </header>
@@ -274,10 +274,24 @@
                 <h2 class="panel__title">Куда поступают выпускники школ</h2>
                 <p>Регион получения общего образования сопоставляется с регионом поступления на программы СПО. Учитываются граждане России из соответствующего выпуска школ. Эти данные не показывают, менял ли студент место жительства.</p>
                 <div class="college-actions"><label>Год мониторинга<select class="field-input" id="flow-year"></select></label><label>Регион<select class="field-input" id="flow-region"></select></label></div>
-                <p id="flow-status" role="status">Загрузка данных…</p><div id="flow-stats" class="directory-stats"></div>
-                <p>Положительный баланс означает, что в выбранный регион поступило больше выпускников из других регионов, чем уехало учиться за его пределы. Учтены только опубликованные значения для пар российских регионов. Тире означает отсутствие значения.</p>
-                <button type="button" class="btn btn--secondary csv-download" id="flow-download" title="Межрегиональные потоки за выбранный год" disabled>Скачать таблицу CSV</button>
-                <div class="table-wrap"><table class="data-table"><thead><tr><th>Другой регион</th><th>Из него в выбранный регион, чел.</th><th>Из выбранного региона в него, чел.</th></tr></thead><tbody id="flow-body"></tbody></table></div>
+                <p id="flow-status" role="status">Загрузка данных…</p>
+                <div id="flow-viz" hidden>
+                    <div class="flow-tools">
+                        <button type="button" id="flow-reset">Все регионы</button>
+                        <label><input id="flow-local" type="checkbox"> Включить поступивших в своём регионе</label>
+                    </div>
+                    <p>Ширина ленты показывает число поступивших. Нажмите на название региона, чтобы увидеть его связи. Повторный клик вернёт полный список.</p>
+                    <div class="heads"><span>Регион школы</span><span>Регион поступления в СПО</span></div>
+                    <div id="flow-summary"></div>
+                    <p id="flow-partial-note" hidden></p>
+                    <div id="flow-district-key"></div>
+                    <div id="flow-frame"><canvas id="flow-chart" aria-label="Потоки поступивших между регионами. Для выбора региона можно использовать список над диаграммой."></canvas></div>
+                    <p id="flow-note"></p>
+                    <p>Источник — <a id="flow-source" target="_blank" rel="noopener">мониторинг СПО</a>. Учтены опубликованные значения для пар российских регионов. «Прочие» объединяют четыре территории вне восьми округов.</p>
+                </div>
+                <div id="flow-stats" class="directory-stats"></div>
+                <p id="flow-method" hidden>Положительный баланс означает, что в регион поступило больше человек из других регионов, чем из него поступило в другие регионы. Тире означает отсутствие значения.</p>
+                <button type="button" class="btn btn--secondary csv-download" id="flow-download" disabled>Скачать таблицу CSV</button>
             </section>
         </div>
         <div id="about-view" class="tab-panel" role="tabpanel" aria-labelledby="about-tab" hidden>
@@ -287,13 +301,13 @@
                 <p>В таблице каждый город федерального значения представлен одной строкой. Пустые ячейки обозначают пропуски или неприменимые показатели.</p>
                 <h2 class="panel__title">Источники данных и лицензии</h2>
                 <ul>
-                    <li>Колледжи, филиалы и УГС — <a href="https://monitoring.miccedu.ru/">мониторинг СПО</a> за 2025 год. При отсутствии сведений об УГС используются данные 2024 года по тому же идентификатору. Карта включает подтверждённые действующие организации из выпуска 2024 года. Для привязки к муниципалитетам используются ОКТМО и координаты организаций из мониторинга.</li>
+                    <li>Колледжи, филиалы и УГС — <a href="https://monitoring.miccedu.ru/iam/2025/_spo/material.php?type=2&amp;id=10301">мониторинг СПО за 2025 год (пример отчёта по Москве)</a>. При отсутствии сведений об УГС используются данные 2024 года по тому же идентификатору. Карта включает подтверждённые действующие организации из выпуска 2024 года. Для привязки к муниципалитетам используются ОКТМО и координаты организаций из мониторинга.</li>
                     <li>Для восполнения пропусков в данных о населении используется <a href="https://tochno.st/datasets/bdmo">БД ПМО Росстата</a> за последний доступный год с полным рядом возрастов 15–25. Для городов федерального значения используется <a href="https://rosstat.gov.ru/compendium/document/13284">бюллетень Росстата по полу и возрасту</a>. Даты указаны в карточках.</li>
                     <li>В данных карты численность жителей 15–25 лет отсутствует для 31 муниципалитета в 19 регионах. Все 31 входят в <a href="https://base.garant.ru/183489/" target="_blank" rel="noopener noreferrer">перечень закрытых административно-территориальных образований (ЗАТО)</a>. В Мурманской области таких округов пять, в Свердловской — четыре (Лесной, Новоуральский, Свободный и Уральский). Для части ЗАТО численность известна, например для Заречного в Пензенской области. Все территории показаны на карте. Средняя доступность СПО и доли молодёжи по группам обеспеченности рассчитываются по муниципалитетам с известной численностью жителей этого возраста.</li>
                     <li>Картографическая подложка — <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Данные доступны по лицензии <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>. <a href="https://www.openstreetmap.org/fixthemap">Сообщить об ошибке на подложке</a>.</li>
                     <li>Муниципальные границы, граф транспортных расстояний и основной источник численности населения 15–25 лет за 2024 год — СберИндекс. В графе есть автомобильные и железнодорожные связи. Исключены записи, где длина маршрута даже с допуском 5 км меньше минимально возможного расстояния между территориями. Для поездки между муниципалитетами учитывается кратчайшее из доступных расстояний. Автомобильное расстояние рассчитывается между центрами муниципалитетов, железнодорожное — между ближайшими к ним станциями.</li>
                     <li>Точки колледжей и филиалов показывают координаты из отчёта организации за соответствующий год мониторинга. Если координаты совпадают, нажатие на точку открывает список организаций. При выборе УГС слой показывает организации, в отчёте которых есть эта группа.</li>
-                    <li>На вкладке «Миграция» используются региональные карты приёма из мониторинга СПО за 2023–2025 годы. Встречные сведения об одном потоке сверяются и учитываются один раз. Год получения общего образования предшествует году мониторинга. Приток — доля выпускников других регионов среди поступивших в СПО региона. Отток — доля уехавших среди выпускников школ региона, поступивших в СПО России. Первое место соответствует максимальной доле прибывших и минимальной доле выбывших. При равных долях до округления место делится. Потоки не входят в индекс транспортной доступности.</li>
+                    <li>На вкладке «География приёма» используются региональные карты приёма из мониторинга СПО. Примеры отчётов по Москве за <a href="https://monitoring.miccedu.ru/iam/2023/_spo/material.php?type=2&amp;id=10301" target="_blank" rel="noopener">2023</a>, <a href="https://monitoring.miccedu.ru/iam/2024/_spo/material.php?type=2&amp;id=10301" target="_blank" rel="noopener">2024</a>, <a href="https://monitoring.miccedu.ru/iam/2025/_spo/material.php?type=2&amp;id=10301" target="_blank" rel="noopener">2025</a> годы. Встречные сведения об одном потоке сверяются и учитываются один раз. Год получения общего образования предшествует году мониторинга. Приток — доля выпускников других регионов среди поступивших в СПО региона. Отток — доля уехавших среди выпускников школ региона, поступивших в СПО России. Первое место соответствует максимальной доле прибывших и минимальной доле выбывших. При равных долях до округления место делится. В 2023–2025 годах в рейтингах участвуют 85 регионов. Для ДНР, ЛНР, Запорожской и Херсонской областей отсутствуют сведения о приёме внутри региона. Потоки не входят в индекс транспортной доступности.</li>
                 </ul>
             </section>
             <section class="panel panel--about">
@@ -337,9 +351,9 @@
         </address>
     </footer>
 
-    <script src="migration.js?v=5" type="module"></script>
-    <script src="main.js?v=71" type="module"></script>
-    <script src="regions.js?v=43" type="module"></script>
+    <script src="migration.js?v=8" type="module"></script>
+    <script src="main.js?v=72" type="module"></script>
+    <script src="regions.js?v=45" type="module"></script>
     <script src="profiles.js?v=6" type="module"></script>
 </body>
 </html>

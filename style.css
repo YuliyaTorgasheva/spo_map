@@ -1058,3 +1058,27 @@ body:has(.detail-card[open]) {overflow:hidden}
 .reach-program + .reach-program {border-top:1px solid var(--border);padding-top:7px}
 
 .csv-download {display:block;width:fit-content;margin:12px 0 8px auto}
+
+/* География приёма */
+#flow-viz { min-width: 0; }
+#flow-viz .flow-tools, #flow-viz .heads, #flow-summary, #flow-district-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+#flow-viz .flow-tools { margin: 14px 0; gap: 6px; }
+#flow-viz .flow-tools label { margin-left: auto; }
+#flow-viz .heads, #flow-summary { justify-content: space-between; padding: 9px 16px; font-weight: 600; }
+#flow-viz .heads { color: #166595; }
+#flow-viz .heads span:last-child { color: #a3482c; }
+#flow-summary { background: #edf3f7; font-variant-numeric: tabular-nums; }
+#flow-partial-note { margin: 0; padding: 10px 16px; background: #fff3dd; color: #704215; }
+#flow-district-key { padding: 8px 14px; font-size: 12px; }
+#flow-frame { overflow: auto; position: relative; }
+#flow-chart { display: block; cursor: pointer; }
+#flow-viz > p { font-size: 14px; line-height: 1.4; }
+@media (max-width: 680px) {
+  #flow-viz .flow-tools label { margin-left: 0; }
+  #flow-viz .heads, #flow-summary { font-size: 13px; padding: 8px; }
+}
