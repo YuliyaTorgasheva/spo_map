@@ -1082,3 +1082,9 @@ body:has(.detail-card[open]) {overflow:hidden}
   #flow-viz .flow-tools label { margin-left: 0; }
   #flow-viz .heads, #flow-summary { font-size: 13px; padding: 8px; }
 }
+
+.atlas-share { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-left:auto; font-size:14px; }
+.atlas-share a { padding:5px 12px; color:white; background:#10639b; border-radius:5px; text-decoration:none; }
+.atlas-share a:last-child { background:#204e98; }
+.atlas-share a:hover { text-decoration:underline; }
+@media(max-width:680px){ .atlas-share { margin-left:0; } }
